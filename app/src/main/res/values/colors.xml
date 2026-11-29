@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="coffee_primary">#4E342E</color>
-    <color name="coffee_dark">#3E2723</color>
-    <color name="purple_accent">#6A1B9A</color>
-    <color name="purple_soft">#EFE5F5</color>
-    <color name="cream_bg">#FAF6F3</color>
-    <color name="white">#FFFFFF</color>
-    <color name="black">#231F20</color>
-    <color name="gray_text">#6D5D58</color>
-    <color name="red_delete">#C62828</color>
+    <!-- Canvas & Surface (Warm Cream + Crisp White) -->
+    <color name="cream_canvas">#F6F1EA</color>
+    <color name="cream_surface_alt">#EFE8DD</color>
+    <color name="white_card">#FFFFFF</color>
+    <color name="warm_stroke">#E5DDD0</color>
+
+    <!-- Brand Identity (Deep Navy + Warm Tan/Gold) -->
+    <color name="navy_primary">#1B2A49</color>
+    <color name="navy_pill_soft">#E4E7EE</color>
+    <color name="gold_accent">#C9A66B</color>
+    <color name="gold_soft_bg">#F3EAD9</color>
+
+    <!-- Typography (Soft Dark Ink) -->
+    <color name="ink_primary">#1E2430</color>
+    <color name="ink_secondary">#5C6473</color>
+    <color name="ink_muted">#8D94A1</color>
+    <color name="text_on_navy">#FFFFFF</color>
+
+    <!-- Semantic Status -->
+    <color name="status_success">#2E7D5B</color>
+    <color name="status_danger">#C64646</color>
+    <color name="transparent">#00000000</color>
 </resources>

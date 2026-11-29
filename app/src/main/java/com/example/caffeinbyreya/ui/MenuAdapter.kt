@@ -1,8 +1,8 @@
 package com.example.caffeinbyreya.ui
 
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -16,7 +16,7 @@ class MenuAdapter(
     private val onItemClick: (Menu) -> Unit
 ) : ListAdapter<Menu, MenuAdapter.MenuViewHolder>(MenuDiffCallback()) {
 
-    inner class MenuViewHolder(val binding: ItemMenuBinding) : RecyclerView.ViewHolder(binding.root)
+    class MenuViewHolder(val binding: ItemMenuBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MenuViewHolder {
         val binding = ItemMenuBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -25,14 +25,15 @@ class MenuAdapter(
 
     override fun onBindViewHolder(holder: MenuViewHolder, position: Int) {
         val item = getItem(position)
-        val formatRp = NumberFormat.getCurrencyInstance(Locale("in", "ID")).format(item.harga)
+        val formatRp = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
+            .format(item.harga)
         holder.binding.apply {
             tvMenuName.text = item.namaMenu
             tvCategoryBadge.text = item.kategori
             tvMenuPrice.text = formatRp.replace(",00", "")
             if (item.fotoUri.isNotEmpty()) {
                 Glide.with(ivMenuPhoto.context)
-                    .load(Uri.parse(item.fotoUri))
+                    .load(item.fotoUri.toUri())
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .error(android.R.drawable.ic_menu_gallery)
                     .into(ivMenuPhoto)

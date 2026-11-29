@@ -1,125 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Caffein by Reya</string>
-    <string name="tagline">Mocha &amp; Plum Specialty Coffee</string>
-    <string name="greeting_format">Halo, %1$s • Mocha &amp; Plum Specialty</string>
-
-    <!-- Autentikasi -->
-    <string name="login_title">Selamat Datang</string>
-    <string name="login_subtitle">Masuk untuk mengelola katalog Caffein by Reya</string>
-    <string name="register_title">Buat Akun Baru</string>
-    <string name="register_subtitle">Daftar sebagai admin/barista Caffein by Reya</string>
-    <string name="hint_nama">Nama Lengkap</string>
-    <string name="hint_email">Email</string>
-    <string name="hint_password">Kata Sandi (min. 6 karakter)</string>
-    <string name="btn_login">Masuk</string>
-    <string name="btn_register">Daftar Sekarang</string>
-    <string name="to_register">Belum punya akun? Daftar di sini</string>
-    <string name="to_login">Sudah punya akun? Masuk di sini</string>
-    <string name="btn_logout">Keluar Akun (Logout)</string>
-    <string name="err_empty_name">Nama lengkap wajib diisi</string>
-    <string name="err_invalid_email">Masukkan format email yang valid</string>
-    <string name="err_short_password">Kata sandi minimal 6 karakter</string>
-    <string name="err_login_failed">Email atau kata sandi salah</string>
-    <string name="err_email_exists">Email sudah terdaftar. Silakan masuk.</string>
-    <string name="msg_register_success">Registrasi berhasil! Silakan masuk.</string>
-    <string name="msg_login_success">Selamat datang kembali!</string>
+    <string name="app_tagline">Racikan kopi hangat &amp; camilan artisan setiap hari</string>
 
     <!-- Navigasi Bawah -->
-    <string name="nav_home">Katalog</string>
-    <string name="nav_add">Tambah</string>
+    <string name="nav_menu">Menu</string>
     <string name="nav_orders">Pesanan</string>
-    <string name="nav_outlet">Outlet</string>
+    <string name="nav_map">Outlet</string>
     <string name="nav_profile">Profil</string>
 
-    <!-- Katalog, Filter & Urutkan -->
-    <string name="search_hint">Cari kopi, non-coffee, atau pastry...</string>
-    <string name="btn_sort">Urutkan</string>
-    <string name="sort_dialog_title">Urutkan Katalog Menu</string>
-    <string name="sort_newest">Terbaru</string>
-    <string name="sort_cheapest">Harga: Termurah</string>
-    <string name="sort_expensive">Harga: Termahal</string>
-    <string name="sort_az">Nama: Abjad A - Z</string>
-    <string name="cat_all">Semua</string>
+    <!-- Login & Register -->
+    <string name="login_title">Selamat Datang Kembali</string>
+    <string name="login_subtitle">Masuk untuk memesan kopi favoritmu di Caffein by Reya</string>
+    <string name="register_title">Buat Akun Baru</string>
+    <string name="register_subtitle">Daftar sekali untuk menyimpan keranjang dan riwayat pesanan</string>
+    <string name="hint_full_name">Nama Lengkap</string>
+    <string name="hint_email">Alamat Email</string>
+    <string name="hint_password">Kata Sandi</string>
+    <string name="btn_login">Masuk</string>
+    <string name="btn_register">Daftar Sekarang</string>
+    <string name="text_no_account">Belum punya akun? Daftar</string>
+    <string name="text_have_account">Sudah punya akun? Masuk</string>
+    <string name="err_empty_name">Nama lengkap tidak boleh kosong</string>
+    <string name="err_invalid_email">Format email tidak valid</string>
+    <string name="err_short_password">Kata sandi minimal 6 karakter</string>
+    <string name="msg_login_success">Berhasil masuk!</string>
+    <string name="err_login_failed">Email atau kata sandi salah</string>
+    <string name="msg_register_success">Registrasi berhasil! Silakan masuk</string>
+    <string name="err_email_exists">Email sudah terdaftar</string>
+
+    <!-- Beranda & Katalog Menu -->
+    <string name="title_menu">Menu</string>
+    <string name="default_user_name">Pengguna</string>
+    <string name="default_user_email">Akun Terdaftar</string>
+    <string name="greeting_format">Halo, %1$s</string>
+    <string name="hint_search_menu">Cari kopi atau pastry…</string>
+    <string name="home_promo_badge">PROMO SPESIAL</string>
+    <string name="home_promo_title">Diskon 10% dengan Kode REYA10</string>
+    <string name="home_promo_subtitle">Berlaku untuk seluruh menu kopi &amp; pastry di keranjang</string>
+    <string name="btn_use_promo">Keranjang</string>
+    <string name="section_popular_menu">Menu Populer</string>
+    <string name="section_popular_hint">Favorit pelanggan</string>
+    <string name="chip_all">Semua</string>
+    <string name="chip_coffee">Kopi</string>
+    <string name="chip_non_coffee">Non-Kopi</string>
+    <string name="chip_pastry">Pastry</string>
     <string name="cat_coffee">Coffee</string>
     <string name="cat_non_coffee">Non-Coffee</string>
     <string name="cat_pastry">Pastry</string>
-    <string name="empty_menu">Menu tidak ditemukan. Coba kata kunci lain atau tambah menu baru.</string>
+    <string name="btn_add_menu">Tambah</string>
+    <string name="btn_edit">Ubah Menu</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_save">Simpan</string>
+    <string name="empty_menu_title">Menu tidak ditemukan</string>
+    <string name="empty_menu_desc">Coba ubah kata kunci pencarian atau pilih kategori lain.</string>
+    <string name="btn_sort">Urutkan</string>
+    <string name="sort_dialog_title">Urutkan Menu</string>
+    <string name="sort_newest">Terbaru</string>
+    <string name="sort_cheapest">Harga Termurah</string>
+    <string name="sort_expensive">Harga Termahal</string>
+    <string name="sort_az">Nama A – Z</string>
+    <string name="badge_max_99">99+</string>
 
-    <!-- Form & Detail Menu -->
-    <string name="title_add_menu">Tambah Menu Baru</string>
-    <string name="title_edit_menu">Edit Menu</string>
-    <string name="hint_menu_name">Nama Menu (cth: Kopi Susu Reya)</string>
+    <!-- Detail Menu & Bottom Sheet Order -->
+    <string name="label_description">Deskripsi Racikan</string>
+    <string name="btn_order_now">Pesan Sekarang</string>
+    <string name="btn_add_to_cart_price_format">Tambah ke Keranjang • %1$s</string>
+    <string name="sheet_unit_price_format">Harga satuan: %1$s</string>
+    <string name="msg_added_to_cart">%1$dx %2$s ditambahkan (Total keranjang: %3$d)</string>
+    <string name="dialog_delete_title">Hapus Menu</string>
+    <string name="dialog_delete_msg">Yakin ingin menghapus "%1$s" dari daftar menu?</string>
+    <string name="msg_menu_deleted">Menu berhasil dihapus</string>
+
+    <!-- Opsi Produk -->
+    <string name="option_group_ice">Es</string>
+    <string name="option_group_addon">Tambahan</string>
+    <string name="option_badge_optional_zero">Opsional 0/1</string>
+    <string name="option_badge_optional_one">Opsional 1/1</string>
+    <string name="option_less_ice">Less Ice</string>
+    <string name="option_normal_ice">Normal Ice</string>
+    <string name="option_free_label">Gratis</string>
+    <string name="option_extra_shot">Extra Shot</string>
+    <string name="option_extra_shot_price">+Rp3.000</string>
+    <string name="symbol_minus">−</string>
+    <string name="symbol_plus">+</string>
+    <string name="symbol_back">←</string>
+
+    <!-- Form Menu (Kamera & Galeri) -->
+    <string name="title_form_add">Tambah Menu Baru</string>
+    <string name="title_edit_menu">Ubah Data Menu</string>
+    <string name="hint_menu_name">Nama Menu</string>
     <string name="hint_menu_price">Harga (Rp)</string>
-    <string name="hint_menu_desc">Deskripsi rasa &amp; komposisi</string>
-    <string name="label_category">Pilih Kategori</string>
-    <string name="btn_pick_photo">Pilih Foto Produk</string>
+    <string name="hint_menu_category">Kategori Menu</string>
+    <string name="hint_menu_desc">Deskripsi Menu</string>
+    <string name="btn_pick_photo">Pilih / Ambil Foto Menu</string>
     <string name="btn_save_menu">Simpan Menu</string>
     <string name="btn_update_menu">Perbarui Menu</string>
-    <string name="btn_edit">Edit Menu</string>
-    <string name="btn_delete">Hapus Menu</string>
-    <string name="btn_order">Pesan Sekarang</string>
-    <string name="err_empty_menu_name">Nama menu tidak boleh kosong</string>
+    <string name="err_empty_menu_name">Nama menu wajib diisi</string>
     <string name="err_invalid_price">Masukkan harga yang valid</string>
     <string name="err_empty_desc">Deskripsi menu wajib diisi</string>
+    <string name="msg_menu_saved">Menu baru berhasil disimpan</string>
+    <string name="msg_menu_updated">Perubahan menu berhasil disimpan</string>
     <string name="msg_no_photo_selected">Tidak ada foto yang dipilih</string>
-    <string name="msg_menu_saved">Menu berhasil disimpan</string>
-    <string name="msg_menu_updated">Menu berhasil diperbarui</string>
-    <string name="msg_menu_deleted">Menu berhasil dihapus</string>
-    <string name="dialog_delete_title">Hapus Menu</string>
-    <string name="dialog_delete_msg">Yakin ingin menghapus \'%1$s\' dari katalog?</string>
-    <string name="btn_cancel">Batal</string>
-
-    <!-- Kamera & Runtime Permission CAMERA -->
-    <string name="cd_preview_foto_menu">Pratinjau foto produk menu</string>
+    <string name="msg_batal_ambil_foto">Pengambilan foto dibatalkan</string>
     <string name="dialog_sumber_foto_title">Pilih Sumber Foto</string>
-    <string name="opsi_ambil_foto">Ambil Foto (Kamera)</string>
+    <string name="opsi_ambil_foto">Ambil Foto dengan Kamera</string>
     <string name="opsi_pilih_galeri">Pilih dari Galeri</string>
+    <string name="msg_kamera_tidak_tersedia">Perangkat ini tidak memiliki kamera. Gunakan foto dari galeri.</string>
+    <string name="btn_gunakan_galeri">Buka Galeri</string>
     <string name="dialog_izin_kamera_title">Izin Kamera Diperlukan</string>
-    <string name="dialog_izin_kamera_ditolak_msg">Akses kamera ditolak. Anda tetap dapat mengisi form menu dan memilih foto produk dari galeri perangkat.</string>
-    <string name="dialog_izin_kamera_permanen_msg">Izin kamera telah dinonaktifkan secara permanen. Aktifkan izin Kamera melalui Pengaturan Aplikasi jika ingin mengambil foto langsung, atau gunakan Galeri.</string>
+    <string name="dialog_izin_kamera_ditolak_msg">Aplikasi membutuhkan izin kamera untuk memotret menu. Kamu juga bisa memilih foto dari galeri.</string>
+    <string name="dialog_izin_kamera_permanen_msg">Izin kamera ditolak permanen. Aktifkan izin kamera melalui Pengaturan Aplikasi atau pilih dari galeri.</string>
     <string name="btn_buka_pengaturan">Buka Pengaturan</string>
-    <string name="btn_gunakan_galeri">Pilih dari Galeri</string>
-    <string name="msg_kamera_tidak_tersedia">Perangkat ini tidak memiliki kamera. Silakan pilih foto dari galeri.</string>
-    <string name="msg_batal_ambil_foto">Pengambilan foto dibatalkan.</string>
-    <string name="msg_gagal_buat_file_foto">Gagal menyiapkan penyimpanan untuk foto kamera.</string>
+    <string name="msg_gagal_buat_file_foto">Gagal menyiapkan file foto kamera</string>
 
-    <!-- BottomSheet & Keranjang Pesanan -->
-    <string name="sheet_unit_price_format">Harga Satuan: %1$s</string>
-    <string name="sheet_qty_label">Jumlah Porsi / Gelas</string>
-    <string name="sheet_qty_default">1</string>
-    <string name="btn_minus">-</string>
-    <string name="btn_plus">+</string>
-    <string name="sheet_subtotal_label">Subtotal Item</string>
-    <string name="btn_add_to_cart">Masukkan ke Keranjang</string>
-    <string name="msg_added_to_cart">%1$d x %2$s masuk ke Keranjang (%3$d item)</string>
-    <string name="cart_title">Keranjang Pesanan</string>
-    <string name="cart_empty">Keranjang masih kosong. Pilih menu di Katalog lalu masukkan ke keranjang.</string>
-    <string name="cart_item_line_format">• %1$dx %2$s (%3$s) — %4$s</string>
-    <string name="order_summary_line_format">• %1$dx %2$s (%3$s)</string>
-    <string name="cart_total_default">Total Keranjang: Rp0</string>
-    <string name="cart_total_format">Total Keranjang: %1$s</string>
+    <!-- Keranjang & Checkout -->
+    <string name="title_cart">Keranjang</string>
+    <string name="btn_open_cart">Buka</string>
+    <string name="cart_shortcut_title_format">Keranjang (%1$d item)</string>
+    <string name="cart_shortcut_filled_format">Subtotal: %1$s • Ketuk untuk checkout</string>
+    <string name="cart_shortcut_empty_desc">Belum ada menu dipilih</string>
+    <string name="cart_empty">Keranjang masih kosong</string>
+    <string name="cart_empty_desc">Pilih menu kopi atau pastry favoritmu terlebih dahulu.</string>
+    <string name="cart_no_options">Tanpa tambahan opsi</string>
+    <string name="label_order_type">Tipe Pesanan</string>
+    <string name="order_type_dine_in">Dine-in / Pickup</string>
+    <string name="order_type_delivery_sim">Delivery (Simulasi)</string>
+    <string name="delivery_simulation_note">Mode simulasi lokal: pesanan akan diproses tanpa kurir eksternal.</string>
+    <string name="label_payment_method">Metode Pembayaran (Simulasi)</string>
+    <string name="payment_cash_sim">Tunai (Simulasi)</string>
+    <string name="payment_qris_sim">QRIS (Simulasi)</string>
+    <string name="payment_transfer_sim">Transfer Bank (Simulasi)</string>
+    <string name="label_promo_code">Kode Promo</string>
+    <string name="promo_hint_available">Coba kode: REYA10 (diskon 10%) atau NGOPI5 (potongan Rp5.000, min. Rp25.000)</string>
+    <string name="hint_promo_code">Masukkan kode promo</string>
+    <string name="btn_apply_promo">Terapkan</string>
+    <string name="err_promo_empty">Masukkan kode promo terlebih dahulu</string>
+    <string name="err_promo_invalid">Kode promo tidak valid</string>
+    <string name="err_promo_min_spend">Minimal belanja %1$s untuk kode ini</string>
+    <string name="msg_promo_applied">Kode promo %1$s berhasil diterapkan</string>
+    <string name="promo_applied_summary">Promo %1$s aktif (-%2$s)</string>
+    <string name="label_subtotal">Subtotal</string>
+    <string name="label_discount">Diskon</string>
+    <string name="discount_amount_format">-%1$s</string>
+    <string name="label_total">Total Pembayaran</string>
+    <string name="btn_checkout">Checkout Sekarang</string>
     <string name="btn_clear_cart">Kosongkan</string>
-    <string name="btn_checkout_cart">Buat Pesanan</string>
+    <string name="dialog_clear_cart_title">Kosongkan Keranjang</string>
+    <string name="dialog_clear_cart_msg">Hapus seluruh item dari keranjang?</string>
+    <string name="dialog_delete_cart_item_title">Hapus Item</string>
+    <string name="dialog_delete_cart_item_msg">Hapus "%1$s" dari keranjang?</string>
+    <string name="msg_cart_item_removed">%1$s dihapus dari keranjang</string>
     <string name="msg_cart_cleared">Keranjang dikosongkan</string>
-    <string name="msg_cart_empty_warn">Keranjang masih kosong!</string>
-    <string name="orders_section_title">Daftar Pesanan (Sedang Dibuat &amp; Selesai)</string>
-    <string name="orders_empty">Belum ada pesanan yang dibuat.</string>
+    <string name="msg_cart_empty_warn">Keranjang masih kosong</string>
+    <string name="msg_order_created">Pesanan berhasil dibuat!</string>
+
+    <!-- Riwayat Pesanan -->
+    <string name="title_orders">Riwayat Pesanan</string>
+    <string name="empty_orders_title">Belum ada pesanan</string>
     <string name="order_title_format">Pesanan #%1$d</string>
     <string name="order_total_format">Total: %1$s</string>
-    <string name="status_preparing">Sedang Dibuat</string>
-    <string name="status_completed">Selesai</string>
-    <string name="btn_mark_done">Selesai</string>
-    <string name="msg_order_created">Pesanan dibuat! Status: Sedang Dibuat</string>
-    <string name="msg_order_completed">Pesanan #%1$d telah Selesai!</string>
+    <string name="order_summary_line_format">%1$dx %2$s (%3$s)</string>
+    <string name="order_summary_line_with_options_format">%1$dx %2$s (%3$s) • %4$s</string>
+    <string name="order_discount_with_code_format">Diskon Promo %1$s: -%2$s</string>
+    <string name="order_discount_format">Diskon: -%1$s</string>
+    <string name="status_preparing">Sedang Disiapkan</string>
+    <string name="status_done">Selesai</string>
+    <string name="btn_mark_done">Tandai Selesai</string>
+    <string name="msg_order_completed">Pesanan #%1$d telah selesai</string>
 
-    <!-- Outlet, Error Peta & Profil -->
-    <string name="outlet_title">Outlet Utama Caffein by Reya</string>
-    <string name="outlet_address">Jl. Merdeka No. 45, Kota Lhokseumawe, Aceh\nBuka Setiap Hari: 08.00 - 23.00 WIB</string>
-    <string name="btn_open_maps">Buka di Aplikasi Google Maps</string>
-    <string name="btn_retry_map">Coba Lagi</string>
-    <string name="err_map_offline">Peta tidak dapat dimuat, periksa koneksi internet Anda.</string>
-    <string name="err_no_maps_app">Aplikasi Google Maps tidak ditemukan di perangkat ini.</string>
-    <string name="profile_title">Profil Barista &amp; Admin</string>
-    <string name="profile_role">Role: Head Barista / Store Manager</string>
+    <!-- Peta Outlet -->
+    <string name="title_map">Lokasi Outlet</string>
+    <string name="outlet_name">Caffein by Reya — Flagship Roastery</string>
+    <string name="outlet_address">Jl. Merdeka No. 18, Lhokseumawe • Buka 08.00 – 22.00 WIB</string>
+    <string name="btn_open_external_map">Buka di Aplikasi Peta</string>
+    <string name="btn_retry_map">Muat Ulang Peta</string>
+    <string name="error_map_offline">Peta tidak dapat dimuat. Periksa koneksi internet lalu coba lagi.</string>
+    <string name="err_no_maps_app">Aplikasi peta tidak ditemukan di perangkat ini</string>
+
+    <!-- Profil -->
+    <string name="title_profile">Profil Saya</string>
     <string name="btn_change_photo">Ganti Foto Profil</string>
+    <string name="btn_edit_profile">Edit Profil</string>
+    <string name="dialog_edit_profile_title">Ubah Nama Profil</string>
+    <string name="msg_profile_updated">Nama profil berhasil diperbarui</string>
+    <string name="label_dark_mode">Mode Gelap</string>
+    <string name="label_dark_mode_desc">Tampilan navy hangat yang nyaman di malam hari</string>
+    <string name="btn_logout">Keluar Akun</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_brand_logo">Logo Caffein by Reya</string>
+    <string name="cd_open_cart">Buka keranjang</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_menu_photo">Foto produk menu</string>
+    <string name="cd_profile_photo">Foto profil pengguna</string>
+    <string name="cd_remove_item">Hapus item dari keranjang</string>
+    <string name="cd_decrease_qty">Kurangi jumlah</string>
+    <string name="cd_increase_qty">Tambah jumlah</string>
+    <string name="cd_empty_illustration">Ilustrasi status kosong</string>
+
+    <!-- Tambahan Profil Lengkap -->
+    <string name="badge_member">Member Caffein by Reya</string>
+    <string name="stat_orders_label">Total Pesanan</string>
+    <string name="stat_menu_label">Varian Menu</string>
+    <string name="section_preferences">Preferensi &amp; Akses Cepat</string>
+    <string name="menu_my_cart">Keranjang Saya</string>
+    <string name="menu_my_cart_desc">Lihat item pilihan &amp; lanjutkan checkout</string>
+    <string name="menu_my_orders">Riwayat Pesanan Saya</string>
+    <string name="menu_my_orders_desc">Pantau status pesanan aktif &amp; selesai</string>
+    <string name="menu_outlet_info">Lokasi Flagship Roastery</string>
+    <string name="menu_outlet_info_desc">Lihat peta &amp; jam operasional outlet</string>
+    <string name="app_version_footer">Caffein by Reya • Versi 1.2 (Offline Ready)</string>
 </resources>

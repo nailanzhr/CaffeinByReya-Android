@@ -3,6 +3,7 @@ package com.example.caffeinbyreya.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -11,6 +12,9 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.caffeinbyreya.R
 import com.example.caffeinbyreya.data.Menu
+import com.example.caffeinbyreya.data.ProductOptionCatalog
+import com.example.caffeinbyreya.data.ProductOptionItem
+import com.example.caffeinbyreya.data.SelectedProductOptions
 import com.example.caffeinbyreya.databinding.ActivityDetailMenuBinding
 import com.example.caffeinbyreya.databinding.BottomSheetOrderBinding
 import com.example.caffeinbyreya.viewmodel.MainViewModel
@@ -65,32 +69,105 @@ class DetailMenuActivity : AppCompatActivity() {
         dialog.setContentView(sheetBinding.root)
 
         var qty = 1
+        var selectedIce: ProductOptionItem? = null
+        var hasExtraShot = false
+
+        val lessIceItem = ProductOptionCatalog.iceGroup.items[0]
+        val normalIceItem = ProductOptionCatalog.iceGroup.items[1]
+        val extraShotItem = ProductOptionCatalog.extraShotOption
+
         fun formatRupiah(amount: Int): String =
             NumberFormat.getCurrencyInstance(Locale("in", "ID")).format(amount).replace(",00", "")
 
+        fun currentOptions(): SelectedProductOptions = SelectedProductOptions(
+            selectedIce = selectedIce,
+            hasExtraShot = hasExtraShot,
+            extraShotItem = extraShotItem
+        )
+
+        fun updateBottomSheetUI() {
+            val options = currentOptions()
+            val unitTotal = menu.harga + options.totalExtraPrice()
+            val grandTotal = unitTotal * qty
+
+            sheetBinding.tvQty.text = qty.toString()
+            sheetBinding.btnAddToCart.text = getString(
+                R.string.btn_add_to_cart_price_format,
+                formatRupiah(grandTotal)
+            )
+
+            // Perbarui radio & lencana grup Es
+            sheetBinding.rbLessIce.isChecked = selectedIce?.id == lessIceItem.id
+            sheetBinding.rbNormalIce.isChecked = selectedIce?.id == normalIceItem.id
+            sheetBinding.tvIceBadge.text = if (selectedIce != null) {
+                getString(R.string.option_badge_optional_one)
+            } else {
+                getString(R.string.option_badge_optional_zero)
+            }
+
+            // Perbarui checkbox & lencana grup Tambahan
+            sheetBinding.cbExtraShot.isChecked = hasExtraShot
+            sheetBinding.tvAddonBadge.text = if (hasExtraShot) {
+                getString(R.string.option_badge_optional_one)
+            } else {
+                getString(R.string.option_badge_optional_zero)
+            }
+        }
+
         sheetBinding.tvSheetCategory.text = menu.kategori
         sheetBinding.tvSheetMenuName.text = menu.namaMenu
-        sheetBinding.tvSheetUnitPrice.text = getString(R.string.sheet_unit_price_format, formatRupiah(menu.harga))
-        sheetBinding.tvQty.text = qty.toString()
-        sheetBinding.tvSheetSubtotal.text = formatRupiah(menu.harga * qty)
+        sheetBinding.tvSheetUnitPrice.text =
+            getString(R.string.sheet_unit_price_format, formatRupiah(menu.harga))
+
+        // Tampilkan opsi sesuai kategori produk (Pastry disembunyikan)
+        val showIce = ProductOptionCatalog.supportsIce(menu.kategori)
+        val showAddon = ProductOptionCatalog.supportsAddon(menu.kategori)
+        sheetBinding.layoutIceGroup.visibility = if (showIce) View.VISIBLE else View.GONE
+        sheetBinding.layoutAddonGroup.visibility = if (showAddon) View.VISIBLE else View.GONE
+
+        // Klik opsi Es (bisa toggle batal pilih agar tetap opsional 0/1)
+        sheetBinding.rowLessIce.setOnClickListener {
+            selectedIce = if (selectedIce?.id == lessIceItem.id) null else lessIceItem
+            updateBottomSheetUI()
+        }
+
+        sheetBinding.rowNormalIce.setOnClickListener {
+            selectedIce = if (selectedIce?.id == normalIceItem.id) null else normalIceItem
+            updateBottomSheetUI()
+        }
+
+        // Klik opsi Tambahan Extra Shot (khusus Coffee)
+        sheetBinding.rowExtraShot.setOnClickListener {
+            hasExtraShot = !hasExtraShot
+            updateBottomSheetUI()
+        }
 
         sheetBinding.btnMinus.setOnClickListener {
             if (qty > 1) {
                 qty--
-                sheetBinding.tvQty.text = qty.toString()
-                sheetBinding.tvSheetSubtotal.text = formatRupiah(menu.harga * qty)
+                updateBottomSheetUI()
             }
         }
 
         sheetBinding.btnPlus.setOnClickListener {
             qty++
-            sheetBinding.tvQty.text = qty.toString()
-            sheetBinding.tvSheetSubtotal.text = formatRupiah(menu.harga * qty)
+            updateBottomSheetUI()
         }
+
+        updateBottomSheetUI()
 
         sheetBinding.btnAddToCart.setOnClickListener {
             sheetBinding.btnAddToCart.isEnabled = false
-            viewModel.addToCart(menu, qty) { totalCount ->
+            val options = currentOptions()
+            val summary = options.toSummaryString(this)
+            val extraPrice = options.totalExtraPrice()
+
+            viewModel.addToCart(
+                menu = menu,
+                qty = qty,
+                optionsSummary = summary,
+                optionsPrice = extraPrice
+            ) { totalCount ->
                 if (dialog.isShowing) {
                     dialog.dismiss()
                 }

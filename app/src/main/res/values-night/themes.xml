@@ -1,12 +1,33 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.CaffeinByReya" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/coffee_primary</item>
-        <item name="colorPrimaryVariant">@color/coffee_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/purple_accent</item>
-        <item name="android:statusBarColor">@color/cream_bg</item>
-        <item name="android:windowLightStatusBar">true</item>
-    </style>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CaffeinByReya" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/navy_primary</item>
+        <item name="colorOnPrimary">@color/text_on_navy</item>
+        <item name="colorSecondary">@color/gold_accent</item>
+        <item name="colorOnSecondary">@color/ink_primary</item>
+        <item name="android:colorBackground">@color/cream_canvas</item>
+        <item name="colorSurface">@color/white_card</item>
+        <item name="colorOnSurface">@color/ink_primary</item>
 
-    <style name="Theme.CaffeinByReya" parent="Base.Theme.CaffeinByReya" />
+        <item name="colorCanvasBackground">@color/cream_canvas</item>
+        <item name="colorCardSurface">@color/white_card</item>
+        <item name="colorCardSurfaceAlt">@color/cream_surface_alt</item>
+        <item name="colorCardStroke">@color/warm_stroke</item>
+        <item name="colorBrandNavy">@color/navy_primary</item>
+        <item name="colorBrandGold">@color/gold_accent</item>
+        <item name="colorBrandGoldSoft">@color/gold_soft_bg</item>
+        <item name="colorTextPrimary">@color/ink_primary</item>
+        <item name="colorTextSecondary">@color/ink_secondary</item>
+        <item name="colorTextMuted">@color/ink_muted</item>
+        <item name="colorOnNavy">@color/text_on_navy</item>
+        <item name="colorNavPillIndicator">@color/navy_pill_soft</item>
+        <item name="colorStatusSuccess">@color/status_success</item>
+        <item name="colorStatusDanger">@color/status_danger</item>
+
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="android:fontFamily">@font/jakarta_sans</item>
+        <item name="android:statusBarColor">@color/cream_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/white_card</item>
+    </style>
 </resources>

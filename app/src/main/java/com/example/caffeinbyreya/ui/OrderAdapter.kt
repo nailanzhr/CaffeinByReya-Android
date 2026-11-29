@@ -1,9 +1,9 @@
 package com.example.caffeinbyreya.ui
 
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -17,7 +17,7 @@ class OrderAdapter(
     private val onMarkDone: (OrderEntity) -> Unit
 ) : ListAdapter<OrderEntity, OrderAdapter.ViewHolder>(OrderDiffCallback()) {
 
-    inner class ViewHolder(val binding: ItemOrderBinding) : RecyclerView.ViewHolder(binding.root)
+    class ViewHolder(val binding: ItemOrderBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemOrderBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -27,7 +27,8 @@ class OrderAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = getItem(position)
         val ctx = holder.itemView.context
-        val formatRp = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val idLocale = Locale.forLanguageTag("id-ID")
+        val formatRp = NumberFormat.getCurrencyInstance(idLocale)
             .format(item.totalHarga).replace(",00", "")
 
         holder.binding.apply {
@@ -37,13 +38,34 @@ class OrderAdapter(
             tvOrderTotal.text = ctx.getString(R.string.order_total_format, formatRp)
             tvOrderStatus.text = item.status
 
-            if (item.status == ctx.getString(R.string.status_completed)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#2E7D32"))
-                tvOrderStatus.setBackgroundColor(Color.parseColor("#E8F5E9"))
+            // Tampilkan Tipe Pesanan & Metode Bayar bila tersedia (pesanan lama aman disembunyikan)
+            val metaParts = listOf(item.tipeOrder, item.metodeBayar).filter { it.isNotBlank() }
+            if (metaParts.isNotEmpty()) {
+                tvOrderMeta.visibility = View.VISIBLE
+                tvOrderMeta.text = metaParts.joinToString(" • ")
+            } else {
+                tvOrderMeta.visibility = View.GONE
+            }
+
+            // Tampilkan Diskon bila ada
+            if (item.diskon > 0) {
+                val formattedDisc = NumberFormat.getCurrencyInstance(idLocale)
+                    .format(item.diskon).replace(",00", "")
+                tvOrderDiscountInfo.visibility = View.VISIBLE
+                tvOrderDiscountInfo.text = if (item.kodePromo.isNotBlank()) {
+                    ctx.getString(R.string.order_discount_with_code_format, item.kodePromo, formattedDisc)
+                } else {
+                    ctx.getString(R.string.order_discount_format, formattedDisc)
+                }
+            } else {
+                tvOrderDiscountInfo.visibility = View.GONE
+            }
+
+            if (item.status == ctx.getString(R.string.status_done)) {
+                tvOrderStatus.setTextColor(ContextCompat.getColor(ctx, R.color.status_success))
                 btnMarkDone.visibility = View.GONE
             } else {
-                tvOrderStatus.setTextColor(Color.parseColor("#6A1B9A"))
-                tvOrderStatus.setBackgroundColor(Color.parseColor("#EFE5F5"))
+                tvOrderStatus.setTextColor(ContextCompat.getColor(ctx, R.color.navy_primary))
                 btnMarkDone.visibility = View.VISIBLE
                 btnMarkDone.setOnClickListener { onMarkDone(item) }
             }

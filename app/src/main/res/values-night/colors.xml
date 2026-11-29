@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canvas & Surface (Deep Espresso Navy Harmony) -->
+    <color name="cream_canvas">#121722</color>
+    <color name="cream_surface_alt">#1D2536</color>
+    <color name="white_card">#182030</color>
+    <color name="warm_stroke">#2A344A</color>
+
+    <!-- Brand Identity (Warm Gold Primary + Elevated Navy) -->
+    <color name="navy_primary">#C9A66B</color>
+    <color name="navy_pill_soft">#293347</color>
+    <color name="gold_accent">#D9B87E</color>
+    <color name="gold_soft_bg">#2C2A29</color>
+
+    <!-- Typography (Warm Off-White) -->
+    <color name="ink_primary">#F3EFEA</color>
+    <color name="ink_secondary">#B5BCC9</color>
+    <color name="ink_muted">#7E8799</color>
+    <color name="text_on_navy">#141B29</color>
+
+    <!-- Semantic Status -->
+    <color name="status_success">#4FB488</color>
+    <color name="status_danger">#E56B6B</color>
+    <color name="transparent">#00000000</color>
+</resources>

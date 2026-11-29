@@ -8,9 +8,35 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = AppRepository(AppDatabase.getDatabase(application).appDao())
+    private val session = SessionManager(application)
+
+    private val activeUserEmail = MutableLiveData<String>().apply {
+        value = session.getUserEmail().trim()
+    }
+
     val allMenus: LiveData<List<Menu>> = repository.allMenus
-    val allOrders: LiveData<List<OrderEntity>> = repository.allOrders
-    val allCartItems: LiveData<List<CartItemEntity>> = repository.allCartItems
+    val popularMenus: LiveData<List<Menu>> = repository.getPopularMenus(5)
+
+    val allOrders: LiveData<List<OrderEntity>> = activeUserEmail.switchMap { email ->
+        repository.getOrdersByUserEmail(email)
+    }
+
+    val userOrderCount: LiveData<Int> = activeUserEmail.switchMap { email ->
+        repository.getOrderCountByUserEmailLive(email)
+    }
+
+    val latestProcessingOrder: LiveData<OrderEntity?> = activeUserEmail.switchMap { email ->
+        val doneStatus = getApplication<Application>().getString(R.string.status_done)
+        repository.getLatestProcessingOrderByUserEmail(email, doneStatus)
+    }
+
+    val allCartItems: LiveData<List<CartItemEntity>> = activeUserEmail.switchMap { email ->
+        repository.getCartItemsByUserEmail(email)
+    }
+
+    val totalCartCount: LiveData<Int> = activeUserEmail.switchMap { email ->
+        repository.getTotalCartCountByUserEmailLive(email)
+    }
 
     // State UI bertahan saat rotasi layar
     var activeTabId: Int = R.id.nav_home
@@ -18,7 +44,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var currentQuery: String = ""
     var currentSortIndex: Int = 0
 
-    // MediatorLiveData otomatis memicu observer cartVersion di MainActivity setiap kali tabel cart_items berubah
+    // MediatorLiveData otomatis memicu observer cartVersion setiap kali keranjang user aktif berubah
     val cartVersion: MediatorLiveData<Int> = MediatorLiveData<Int>().apply {
         value = 0
         addSource(allCartItems) {
@@ -28,6 +54,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         initializeAndMigrateMenus()
+    }
+
+    fun refreshActiveUser() {
+        val current = session.getUserEmail().trim()
+        if (activeUserEmail.value != current) {
+            activeUserEmail.value = current
+        }
+    }
+
+    private fun currentEmail(): String {
+        val fromSession = session.getUserEmail().trim()
+        if (activeUserEmail.value != fromSession) {
+            activeUserEmail.postValue(fromSession)
+        }
+        return fromSession
     }
 
     private fun localDrawableUri(drawableName: String): String {
@@ -126,7 +167,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 initialMenus.forEach { repository.insertMenu(it) }
             } else {
-                // Perbarui foto menu bawaan versi lama yang masih memakai link Unsplash
                 repository.migrateUnsplashMenusToLocal(photoMap)
             }
         }
@@ -152,7 +192,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- CRUD MENU ---
+    fun updateUserName(email: String, newName: String, onDone: () -> Unit) {
+        viewModelScope.launch {
+            repository.updateUserName(email, newName)
+            onDone()
+        }
+    }
+
+    // --- CRUD MENU (GLOBAL) ---
     fun insertMenu(menu: Menu, onDone: () -> Unit) {
         viewModelScope.launch { repository.insertMenu(menu); onDone() }
     }
@@ -167,10 +214,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun getMenuById(id: Int): Menu? = repository.getMenuById(id)
 
-    // --- KERANJANG PERSISTEN (ROOM) & CHECKOUT PESANAN ---
-    fun addToCart(menu: Menu, qty: Int, onDone: (totalCount: Int) -> Unit = {}) {
+    // --- KERANJANG PERSISTEN (PER USER EMAIL) ---
+    fun addToCart(
+        menu: Menu,
+        qty: Int,
+        optionsSummary: String = "",
+        optionsPrice: Int = 0,
+        onDone: (totalCount: Int) -> Unit = {}
+    ) {
+        val email = currentEmail()
+        if (email.isEmpty()) {
+            onDone(0)
+            return
+        }
         viewModelScope.launch {
-            val totalCount = repository.addOrUpdateCartItem(menu, qty)
+            val totalCount = repository.addOrUpdateCartItem(email, menu, qty, optionsSummary, optionsPrice)
             onDone(totalCount)
         }
     }
@@ -180,41 +238,119 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getCartTotalPrice(): Int {
-        return allCartItems.value.orEmpty().sumOf { it.harga * it.qty }
+        return allCartItems.value.orEmpty().sumOf { (it.harga + it.optionsPrice) * it.qty }
     }
 
     fun getCartTotalCount(): Int {
         return allCartItems.value.orEmpty().sumOf { it.qty }
     }
 
-    fun clearCart() {
+    fun updateCartItemQty(cartId: Int, newQty: Int) {
+        val email = currentEmail()
+        if (email.isEmpty()) return
         viewModelScope.launch {
-            repository.clearCart()
+            repository.updateCartItemQty(cartId, newQty, email)
         }
     }
 
-    fun checkoutCart(summary: String, waktuPesan: String, statusAwal: String, onResult: (Boolean) -> Unit) {
+    fun deleteCartItem(cartId: Int) {
+        val email = currentEmail()
+        if (email.isEmpty()) return
         viewModelScope.launch {
-            val items = repository.getAllCartItemsSync()
-            if (items.isEmpty()) {
+            repository.deleteCartItem(cartId, email)
+        }
+    }
+
+    fun clearCart() {
+        val email = currentEmail()
+        if (email.isEmpty()) return
+        viewModelScope.launch {
+            repository.clearCart(email)
+        }
+    }
+
+    // --- CHECKOUT TRANSAKSIONAL PER USER EMAIL ---
+    fun checkoutCartWithDetails(
+        waktuPesan: String,
+        statusAwal: String,
+        tipeOrder: String,
+        metodeBayar: String,
+        kodePromo: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        val email = currentEmail()
+        if (email.isEmpty()) {
+            onResult(false)
+            return
+        }
+        viewModelScope.launch {
+            val cartEntities = repository.getCartItemsByUserEmailSync(email)
+            if (cartEntities.isEmpty()) {
                 onResult(false)
                 return@launch
             }
-            val total = items.sumOf { it.harga * it.qty }
-            repository.insertOrder(
-                OrderEntity(
-                    itemsSummary = summary,
-                    totalHarga = total,
-                    waktuPesan = waktuPesan,
-                    status = statusAwal
-                )
+
+            val ctx = getApplication<Application>()
+            val summaryLines = cartEntities.joinToString("\n") { item ->
+                if (item.optionsSummary.isNotBlank()) {
+                    ctx.getString(
+                        R.string.order_summary_line_with_options_format,
+                        item.qty,
+                        item.namaMenu,
+                        item.kategori,
+                        item.optionsSummary
+                    )
+                } else {
+                    ctx.getString(
+                        R.string.order_summary_line_format,
+                        item.qty,
+                        item.namaMenu,
+                        item.kategori
+                    )
+                }
+            }
+
+            val subtotal = cartEntities.sumOf { (it.harga + it.optionsPrice) * it.qty }
+            val promoCheck = if (kodePromo.isNotBlank()) {
+                PromoValidator.validate(kodePromo, subtotal)
+            } else {
+                null
+            }
+            val validPromoCode = if (promoCheck?.isValid == true) promoCheck.normalizedCode else ""
+            val discount = if (promoCheck?.isValid == true) promoCheck.discountAmount else 0
+            val grandTotal = (subtotal - discount).coerceAtLeast(0)
+
+            val order = OrderEntity(
+                userEmail = email,
+                itemsSummary = summaryLines,
+                totalHarga = grandTotal,
+                waktuPesan = waktuPesan,
+                status = statusAwal,
+                subtotal = subtotal,
+                diskon = discount,
+                tipeOrder = tipeOrder,
+                metodeBayar = metodeBayar,
+                kodePromo = validPromoCode
             )
-            repository.clearCart()
+            val orderItems = cartEntities.map { item ->
+                OrderItemEntity(
+                    orderId = 0,
+                    menuId = item.menuId,
+                    namaMenu = item.namaMenu,
+                    qty = item.qty,
+                    hargaSatuan = item.harga + item.optionsPrice,
+                    optionsSummary = item.optionsSummary
+                )
+            }
+            repository.checkoutWithItems(order, orderItems)
             onResult(true)
         }
     }
 
     fun completeOrder(orderId: Int) {
-        viewModelScope.launch { repository.updateOrderStatus(orderId, "Selesai") }
+        val email = currentEmail()
+        if (email.isEmpty()) return
+        val doneStatus = getApplication<Application>().getString(R.string.status_done)
+        viewModelScope.launch { repository.updateOrderStatus(orderId, doneStatus, email) }
     }
 }

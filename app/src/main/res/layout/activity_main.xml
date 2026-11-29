@@ -1,508 +1,990 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream_bg"
+    android:background="?attr/colorCanvasBackground"
     android:fitsSystemWindows="true">
 
-    <!-- HEADER -->
-    <LinearLayout
-        android:id="@+id/headerLayout"
+    <!-- ==================== 1. HALAMAN BERANDA & KATALOG ==================== -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/layoutCatalog"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/coffee_primary"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="18dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/white"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvGreeting"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tagline"
-            android:textColor="@color/purple_soft"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- HALAMAN 1: KATALOG MENU -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/layoutCatalog"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/bottomNav"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout">
-
-        <LinearLayout
-            android:id="@+id/searchSortBar"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <androidx.appcompat.widget.SearchView
-                android:id="@+id/searchView"
-                android:layout_width="0dp"
-                android:layout_height="46dp"
-                android:layout_weight="1"
-                android:background="@color/white"
-                app:iconifiedByDefault="false"
-                app:queryHint="@string/search_hint" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSort"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="46dp"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="@color/white"
-                android:text="@string/btn_sort"
-                android:textColor="@color/coffee_primary"
-                app:cornerRadius="10dp" />
-        </LinearLayout>
-
-        <HorizontalScrollView
-            android:id="@+id/scrollChips"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/searchSortBar">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupCategory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipAll"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/cat_all"
-                    app:chipBackgroundColor="@color/purple_soft" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipCoffee"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cat_coffee" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipNonCoffee"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cat_non_coffee" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipPastry"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cat_pastry" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
-
-        <ProgressBar
-            android:id="@+id/progressBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/scrollChips" />
-
-        <TextView
-            android:id="@+id/tvEmptyState"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="24dp"
-            android:gravity="center"
-            android:text="@string/empty_menu"
-            android:textColor="@color/gray_text"
-            android:textSize="15sp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/scrollChips" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvMenu"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginTop="4dp"
-            android:clipToPadding="false"
-            android:paddingBottom="12dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/scrollChips" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- HALAMAN 2: KERANJANG & PESANAN -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/layoutOrders"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:padding="16dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/bottomNav"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="18dp">
 
-            <com.google.android.material.card.MaterialCardView
+            <!-- Header Sapaan + Urutkan + Ikon Keranjang -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvGreeting"
+                        style="@style/TextAppearance.Caffein.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorTextSecondary"
+                        tools:text="Halo, Naila Nafisa Zuhra" />
+
+                    <TextView
+                        style="@style/TextAppearance.Caffein.Headline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/title_menu" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSort"
+                    style="@style/Widget.Caffein.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/btn_sort"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_sort_outline"
+                    app:iconSize="16dp" />
+
+                <FrameLayout
+                    android:id="@+id/btnHeaderCart"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_circle_button"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_open_cart"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/cd_open_cart"
+                        android:src="@drawable/ic_cart_outline" />
+
+                    <TextView
+                        android:id="@+id/tvCartBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_badge_navy"
+                        android:gravity="center"
+                        android:minWidth="18dp"
+                        android:paddingHorizontal="4dp"
+                        android:textColor="?attr/colorOnNavy"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="2"
+                        tools:visibility="visible" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Kolom Pencarian -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Caffein.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="50dp">
+
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/searchView"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    app:iconifiedByDefault="false"
+                    app:queryBackground="@color/transparent"
+                    app:queryHint="@string/hint_search_menu" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Banner Promo Utama -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHomePromo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="?attr/colorBrandNavy"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_gold_soft"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
+                            android:text="@string/home_promo_badge"
+                            android:textColor="?attr/colorTextPrimary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/TextAppearance.Caffein.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/home_promo_title"
+                            android:textColor="?attr/colorOnNavy"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/home_promo_subtitle"
+                            android:textColor="?attr/colorOnNavy" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPromoBannerAction"
+                        style="@style/Widget.Caffein.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:backgroundTint="?attr/colorCardSurface"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="14dp"
+                        android:text="@string/btn_use_promo"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Kartu Status Pesanan Terakhir yang Sedang Diproses (Per Akun) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHomeActiveOrder"
+                style="@style/Widget.Caffein.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardCornerRadius="18dp"
+                tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/cart_title"
-                        android:textColor="@color/coffee_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvCartList"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="4dp"
-                        android:text="@string/cart_empty"
-                        android:textColor="@color/gray_text"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvCartTotal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/cart_total_default"
-                        android:textColor="@color/purple_accent"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                    android:padding="14dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnClearCart"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="@string/btn_clear_cart"
-                            android:textColor="@color/red_delete" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnCheckoutCart"
+                        <TextView
+                            android:id="@+id/tvHomeActiveOrderTitle"
+                            style="@style/TextAppearance.Caffein.Title"
                             android:layout_width="0dp"
-                            android:layout_height="48dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/coffee_primary"
-                            android:text="@string/btn_checkout_cart"
-                            app:cornerRadius="12dp" />
+                            android:textSize="14sp"
+                            tools:text="Pesanan #1" />
+
+                        <TextView
+                            android:id="@+id/tvHomeActiveOrderStatus"
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorBrandNavy"
+                            android:textStyle="bold"
+                            tools:text="Sedang Disiapkan" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvHomeActiveOrderSummary"
+                        style="@style/TextAppearance.Caffein.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        tools:text="1x Signature Purple Velvet Latte (Coffee)" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Bagian Menu Populer -->
+            <LinearLayout
+                android:id="@+id/layoutPopularSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TextAppearance.Caffein.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/section_popular_menu"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        style="@style/TextAppearance.Caffein.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_popular_hint" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPopularMenus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+
+            <!-- Chip Filter Kategori -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAll"
+                        style="@style/Widget.Caffein.Chip.Category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/chip_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipCoffee"
+                        style="@style/Widget.Caffein.Chip.Category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chip_coffee" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipNonCoffee"
+                        style="@style/Widget.Caffein.Chip.Category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chip_non_coffee" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPastry"
+                        style="@style/Widget.Caffein.Chip.Category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chip_pastry" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="20dp"
+                android:indeterminateTint="?attr/colorBrandNavy"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvEmptyState"
+                style="@style/TextAppearance.Caffein.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="@string/empty_menu_title"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:nestedScrollingEnabled="false" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ==================== 2. HALAMAN PESANAN & PINTASAN KERANJANG ==================== -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/layoutOrders"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCartSummaryShortcut"
+                style="@style/Widget.Caffein.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_pill_gold_soft">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/cd_open_cart"
+                            android:src="@drawable/ic_cart_outline" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvCartShortcutTitle"
+                            style="@style/TextAppearance.Caffein.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="15sp"
+                            tools:text="Keranjang (2 item)" />
+
+                        <TextView
+                            android:id="@+id/tvCartShortcutSubtitle"
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            tools:text="Subtotal: Rp56.000 • Ketuk untuk checkout" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenCartScreen"
+                        style="@style/Widget.Caffein.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="14dp"
+                        android:text="@string/btn_open_cart"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/TextAppearance.Caffein.Headline"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:layout_marginBottom="10dp"
-                android:text="@string/orders_section_title"
-                android:textColor="@color/coffee_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:text="@string/title_orders"
+                android:textSize="20sp" />
 
             <TextView
                 android:id="@+id/tvEmptyOrders"
+                style="@style/TextAppearance.Caffein.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:padding="20dp"
-                android:text="@string/orders_empty"
-                android:textColor="@color/gray_text"
+                android:text="@string/empty_orders_title"
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvOrders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- HALAMAN 3: OUTLET & MAPS (LOADING + ERROR STATE OFFLINE) -->
-    <ScrollView
+    <!-- ==================== 3. HALAMAN PETA OUTLET ==================== -->
+    <LinearLayout
         android:id="@+id/layoutOutlet"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="16dp"
+        android:orientation="vertical"
+        android:padding="20dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/bottomNav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout">
+        app:layout_constraintTop_toTopOf="parent">
 
-        <LinearLayout
+        <TextView
+            style="@style/TextAppearance.Caffein.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:text="@string/title_map" />
 
-            <com.google.android.material.card.MaterialCardView
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Caffein.Card"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="20dp">
+
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                android:layout_height="match_parent">
+
+                <WebView
+                    android:id="@+id/webViewMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <ProgressBar
+                    android:id="@+id/pbMapLoading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="?attr/colorBrandNavy"
+                    android:visibility="gone" />
 
                 <LinearLayout
+                    android:id="@+id/layoutMapError"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="?attr/colorCardSurface"
+                    android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="24dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/cd_empty_illustration"
+                        android:src="@drawable/ic_map_outline" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/outlet_title"
-                        android:textColor="@color/coffee_primary"
-                        android:textSize="19sp"
-                        android:textStyle="bold" />
-
-                    <TextView
+                        style="@style/TextAppearance.Caffein.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/outlet_address"
-                        android:textColor="@color/gray_text"
-                        android:textSize="14sp" />
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="280dp"
-                        android:layout_marginTop="14dp">
-
-                        <WebView
-                            android:id="@+id/webViewMap"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <ProgressBar
-                            android:id="@+id/pbMapLoading"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:visibility="gone" />
-
-                        <LinearLayout
-                            android:id="@+id/layoutMapError"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@color/purple_soft"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:padding="16dp"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:text="@string/err_map_offline"
-                                android:textColor="@color/coffee_primary"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnRetryMap"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:text="@string/btn_retry_map"
-                                android:textColor="@color/purple_accent" />
-                        </LinearLayout>
-                    </FrameLayout>
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:text="@string/error_map_offline" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOpenMaps"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
+                        android:id="@+id/btnRetryMap"
+                        style="@style/Widget.Caffein.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:backgroundTint="@color/purple_accent"
-                        android:text="@string/btn_open_maps"
-                        app:cornerRadius="12dp" />
+                        android:paddingHorizontal="24dp"
+                        android:text="@string/btn_retry_map" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-    </ScrollView>
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-    <!-- HALAMAN 4: PROFIL -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Caffein.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/TextAppearance.Caffein.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/outlet_name" />
+
+                <TextView
+                    style="@style/TextAppearance.Caffein.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/outlet_address" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenMaps"
+                    style="@style/Widget.Caffein.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/btn_open_external_map" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- ==================== 4. HALAMAN PROFIL ==================== -->
     <ScrollView
         android:id="@+id/layoutProfile"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="16dp"
+        android:fillViewport="true"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/bottomNav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout">
+        app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-            <com.google.android.material.card.MaterialCardView
+            <TextView
+                style="@style/TextAppearance.Caffein.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                android:text="@string/title_profile" />
+
+            <!-- Kartu Identitas Utama -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Caffein.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardCornerRadius="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/TextAppearance.Caffein.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_gold_soft"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
+                        android:text="@string/badge_member"
+                        android:textColor="?attr/colorTextPrimary"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="110dp"
-                        android:layout_height="110dp"
-                        app:cardCornerRadius="55dp"
-                        app:strokeColor="@color/purple_accent"
-                        app:strokeWidth="3dp">
+                        android:layout_width="92dp"
+                        android:layout_height="92dp"
+                        android:layout_marginTop="14dp"
+                        app:cardBackgroundColor="?attr/colorCardSurfaceAlt"
+                        app:cardCornerRadius="46dp"
+                        app:strokeColor="?attr/colorBrandGold"
+                        app:strokeWidth="2dp">
 
                         <ImageView
                             android:id="@+id/ivProfilePhoto"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="@color/purple_soft"
-                            android:contentDescription="@string/app_name"
-                            android:scaleType="centerCrop"
-                            android:src="@android:drawable/ic_menu_myplaces" />
+                            android:contentDescription="@string/cd_profile_photo"
+                            android:scaleType="centerCrop" />
                     </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnChangeProfilePhoto"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/btn_change_photo"
-                        android:textColor="@color/purple_accent"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/profile_title"
-                        android:textColor="@color/purple_accent"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvProfileName"
+                        style="@style/TextAppearance.Caffein.Headline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/coffee_primary"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="12dp"
+                        android:textSize="19sp" />
 
                     <TextView
                         android:id="@+id/tvProfileEmail"
+                        style="@style/TextAppearance.Caffein.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/gray_text"
-                        android:textSize="14sp" />
+                        android:layout_marginTop="4dp"
+                        android:textColor="?attr/colorTextSecondary" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@color/purple_soft"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/profile_role"
-                        android:textColor="@color/purple_accent"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLogout"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="24dp"
-                        android:backgroundTint="@color/red_delete"
-                        android:text="@string/btn_logout"
-                        app:cornerRadius="12dp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnChangeProfilePhoto"
+                            style="@style/Widget.Caffein.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:minHeight="40dp"
+                            android:paddingHorizontal="16dp"
+                            android:text="@string/btn_change_photo"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEditProfileName"
+                            style="@style/Widget.Caffein.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="8dp"
+                            android:minHeight="40dp"
+                            android:paddingHorizontal="16dp"
+                            android:text="@string/btn_edit_profile"
+                            android:textSize="12sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Baris Statistik Aktivitas -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Caffein.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/tvProfileOrderCount"
+                            style="@style/TextAppearance.Caffein.Headline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorBrandNavy"
+                            android:textSize="20sp"
+                            tools:text="0" />
+
+                        <TextView
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/stat_orders_label" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Caffein.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/tvProfileMenuCount"
+                            style="@style/TextAppearance.Caffein.Headline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorBrandGold"
+                            android:textSize="20sp"
+                            tools:text="0" />
+
+                        <TextView
+                            style="@style/TextAppearance.Caffein.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/stat_menu_label" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- Kartu Preferensi & Akses Cepat -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Caffein.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        style="@style/TextAppearance.Caffein.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_preferences"
+                        android:textColor="?attr/colorBrandGold"
+                        android:textStyle="bold" />
+
+                    <!-- Toggle Mode Gelap -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/label_dark_mode"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/label_dark_mode_desc" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchDarkMode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="?attr/colorCardStroke" />
+
+                    <!-- Pintasan Keranjang Saya -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileCart"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@string/cd_open_cart"
+                            android:src="@drawable/ic_cart_outline" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_my_cart"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_my_cart_desc" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="?attr/colorCardStroke" />
+
+                    <!-- Pintasan Riwayat Pesanan -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileOrders"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@string/cd_brand_logo"
+                            android:src="@drawable/ic_orders_outline" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_my_orders"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_my_orders_desc" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="?attr/colorCardStroke" />
+
+                    <!-- Pintasan Lokasi Outlet -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileOutlet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@string/cd_brand_logo"
+                            android:src="@drawable/ic_map_outline" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_outlet_info"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                style="@style/TextAppearance.Caffein.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menu_outlet_info_desc" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/Widget.Caffein.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/btn_logout" />
+
+            <TextView
+                style="@style/TextAppearance.Caffein.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/app_version_footer" />
         </LinearLayout>
     </ScrollView>
 
+    <!-- Bottom Navigation Pill -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        app:itemIconTint="@color/coffee_primary"
-        app:itemTextColor="@color/coffee_primary"
+        android:background="?attr/colorCardSurface"
+        app:elevation="4dp"
+        app:itemActiveIndicatorStyle="@style/Widget.Caffein.BottomNav.Indicator"
+        app:itemIconTint="?attr/colorBrandNavy"
+        app:itemTextColor="?attr/colorTextPrimary"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

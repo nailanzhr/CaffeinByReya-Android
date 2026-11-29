@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tipografi Geometris Plus Jakarta Sans -->
+    <style name="TextAppearance.Caffein.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="android:fontFamily">@font/jakarta_sans</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+    </style>
+
+    <style name="TextAppearance.Caffein.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="android:fontFamily">@font/jakarta_sans</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+    </style>
+
+    <style name="TextAppearance.Caffein.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="android:fontFamily">@font/jakarta_sans</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorTextSecondary</item>
+    </style>
+
+    <style name="TextAppearance.Caffein.Caption" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="android:fontFamily">@font/jakarta_sans</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorTextMuted</item>
+    </style>
+
+    <!-- Tombol Utama Navy Membulat Penuh (Pill) -->
+    <style name="Widget.Caffein.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="cornerRadius">50dp</item>
+        <item name="backgroundTint">?attr/colorBrandNavy</item>
+        <item name="android:textColor">?attr/colorOnNavy</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/jakarta_sans</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Tombol Outline Pil -->
+    <style name="Widget.Caffein.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">50dp</item>
+        <item name="strokeColor">?attr/colorBrandNavy</item>
+        <item name="strokeWidth">1.2dp</item>
+        <item name="android:textColor">?attr/colorBrandNavy</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="fontFamily">@font/jakarta_sans</item>
+    </style>
+
+    <!-- Chip Kategori Pil (Terpilih = Navy, Tidak Terpilih = Putih Outline) -->
+    <style name="Widget.Caffein.Chip.Category" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">50dp</item>
+        <item name="chipMinHeight">38dp</item>
+        <item name="chipBackgroundColor">@color/selector_chip_bg</item>
+        <item name="android:textColor">@color/selector_chip_text</item>
+        <item name="chipStrokeColor">@color/selector_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/jakarta_sans</item>
+    </style>
+
+    <!-- Input Field Membulat Halus -->
+    <style name="Widget.Caffein.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">?attr/colorCardSurface</item>
+        <item name="boxStrokeColor">?attr/colorBrandNavy</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="hintTextColor">?attr/colorBrandNavy</item>
+    </style>
+
+    <!-- Kartu Putih Membulat Radius 18dp -->
+    <style name="Widget.Caffein.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="cardBackgroundColor">?attr/colorCardSurface</item>
+        <item name="strokeColor">?attr/colorCardStroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Bottom Navigation Pill Indicator -->
+    <style name="Widget.Caffein.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorNavPillIndicator</item>
+        <item name="android:width">64dp</item>
+        <item name="android:height">34dp</item>
+    </style>
+</resources>

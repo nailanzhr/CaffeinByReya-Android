@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/purple_velvet_latte,@drawable/kopi_susu_gula_aren,@drawable/caramel_macchiato,@drawable/espresso_tonic_berry,@drawable/biscoff_mocha_frappe,@drawable/matcha_berry_cloud,@drawable/dark_choco_hazelnut,@drawable/almond_butter_croissant,@drawable/pain_au_chocolat,@drawable/tiramisu_mille_crepe,@drawable/logo_caffein_reya" />

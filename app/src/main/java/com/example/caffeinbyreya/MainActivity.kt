@@ -3,6 +3,7 @@ package com.example.caffeinbyreya
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -12,26 +13,30 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
+import android.widget.EditText
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SearchView
+import androidx.core.net.toUri
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.example.caffeinbyreya.data.Menu
 import com.example.caffeinbyreya.data.SessionManager
 import com.example.caffeinbyreya.databinding.ActivityMainBinding
+import com.example.caffeinbyreya.ui.CartActivity
 import com.example.caffeinbyreya.ui.DetailMenuActivity
 import com.example.caffeinbyreya.ui.FormMenuActivity
 import com.example.caffeinbyreya.ui.LoginActivity
 import com.example.caffeinbyreya.ui.MenuAdapter
 import com.example.caffeinbyreya.ui.OrderAdapter
+import com.example.caffeinbyreya.ui.PopularMenuAdapter
 import com.example.caffeinbyreya.viewmodel.MainViewModel
+import com.google.android.material.snackbar.Snackbar
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -39,21 +44,40 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private lateinit var session: SessionManager
     private lateinit var menuAdapter: MenuAdapter
+    private lateinit var popularMenuAdapter: PopularMenuAdapter
     private lateinit var orderAdapter: OrderAdapter
 
     private var fullList: List<Menu> = emptyList()
 
-    private val pickProfilePhotoLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: Exception) {}
-            session.saveProfilePhoto(uri.toString())
-            Glide.with(this).load(uri).circleCrop().into(binding.ivProfilePhoto)
-        } else {
-            Toast.makeText(this, getString(R.string.msg_no_photo_selected), Toast.LENGTH_SHORT).show()
+    private val cartLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                binding.bottomNav.selectedItemId = R.id.nav_orders
+                showFeedback(getString(R.string.msg_order_created))
+            }
         }
-    }
+
+    private val pickProfilePhotoLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) {
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: Exception) {
+                }
+                session.saveProfilePhoto(uri.toString())
+                Glide.with(this)
+                    .load(uri)
+                    .placeholder(R.drawable.ic_default_avatar)
+                    .error(R.drawable.ic_default_avatar)
+                    .circleCrop()
+                    .into(binding.ivProfilePhoto)
+            } else {
+                showFeedback(getString(R.string.msg_no_photo_selected))
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,77 +85,119 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         session = SessionManager(this)
-        binding.tvGreeting.text = getString(R.string.greeting_format, session.getUserName())
-        binding.tvProfileName.text = session.getUserName()
-        binding.tvProfileEmail.text = session.getUserEmail()
+        viewModel.refreshActiveUser()
+        refreshProfileLabels()
 
         val savedPhoto = session.getProfilePhoto()
         if (savedPhoto.isNotEmpty()) {
-            Glide.with(this).load(Uri.parse(savedPhoto)).circleCrop().into(binding.ivProfilePhoto)
+            Glide.with(this)
+                .load(savedPhoto.toUri())
+                .placeholder(R.drawable.ic_default_avatar)
+                .error(R.drawable.ic_default_avatar)
+                .circleCrop()
+                .into(binding.ivProfilePhoto)
         } else {
-            Glide.with(this).load(R.drawable.foto_naila).circleCrop().into(binding.ivProfilePhoto)
+            binding.ivProfilePhoto.setImageResource(R.drawable.ic_default_avatar)
         }
 
         binding.btnChangeProfilePhoto.setOnClickListener {
             pickProfilePhotoLauncher.launch(arrayOf("image/*"))
         }
 
-        menuAdapter = MenuAdapter { menu ->
-            val intent = Intent(this, DetailMenuActivity::class.java)
-            intent.putExtra("MENU_ID", menu.id)
-            startActivity(intent)
+        binding.btnEditProfileName.setOnClickListener {
+            showEditProfileNameDialog()
         }
-        binding.rvMenu.layoutManager = LinearLayoutManager(this)
+
+        val isNight =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        binding.switchDarkMode.isChecked = isNight
+        binding.switchDarkMode.setOnCheckedChangeListener { _, checked ->
+            AppCompatDelegate.setDefaultNightMode(
+                if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            )
+        }
+        binding.rowProfileCart.setOnClickListener {
+            openCartScreen()
+        }
+        binding.rowProfileOrders.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_orders
+        }
+        binding.rowProfileOutlet.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_outlet
+        }
+
+        popularMenuAdapter = PopularMenuAdapter { menu ->
+            openDetailMenu(menu.id)
+        }
+        binding.rvPopularMenus.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.rvPopularMenus.adapter = popularMenuAdapter
+
+        menuAdapter = MenuAdapter { menu ->
+            openDetailMenu(menu.id)
+        }
+        binding.rvMenu.layoutManager = GridLayoutManager(this, 2)
         binding.rvMenu.adapter = menuAdapter
 
         orderAdapter = OrderAdapter { order ->
             viewModel.completeOrder(order.id)
-            Toast.makeText(this, getString(R.string.msg_order_completed, order.id), Toast.LENGTH_SHORT).show()
+            showFeedback(getString(R.string.msg_order_completed, order.id))
         }
         binding.rvOrders.layoutManager = LinearLayoutManager(this)
         binding.rvOrders.adapter = orderAdapter
 
+        binding.btnHeaderCart.setOnClickListener { openCartScreen() }
+        binding.cardHomePromo.setOnClickListener { openCartScreen() }
+        binding.btnPromoBannerAction.setOnClickListener { openCartScreen() }
+        binding.cardCartSummaryShortcut.setOnClickListener { openCartScreen() }
+        binding.btnOpenCartScreen.setOnClickListener { openCartScreen() }
+
         binding.progressBar.visibility = View.VISIBLE
+        // Katalog menu & Varian Menu tetap global
         viewModel.allMenus.observe(this) { list ->
             binding.progressBar.visibility = View.GONE
             fullList = list
+            binding.tvProfileMenuCount.text = list.size.toString()
             applyFilter()
         }
 
+        // Menu Populer tetap dihitung global dari seluruh order_items
+        viewModel.popularMenus.observe(this) { popular ->
+            popularMenuAdapter.submitList(popular)
+            binding.layoutPopularSection.visibility =
+                if (popular.isEmpty()) View.GONE else View.VISIBLE
+        }
+
+        // Riwayat pesanan & Total Pesanan profil per akun
         viewModel.allOrders.observe(this) { orders ->
             orderAdapter.submitList(orders)
             binding.tvEmptyOrders.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
         }
 
-        viewModel.cartVersion.observe(this) {
-            refreshCartUI()
+        viewModel.userOrderCount.observe(this) { count ->
+            binding.tvProfileOrderCount.text = (count ?: 0).toString()
         }
 
-        binding.btnClearCart.setOnClickListener {
-            viewModel.clearCart()
-            Toast.makeText(this, getString(R.string.msg_cart_cleared), Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnCheckoutCart.setOnClickListener {
-            val cartItems = viewModel.getCartItems()
-            if (cartItems.isEmpty()) {
-                Toast.makeText(this, getString(R.string.msg_cart_empty_warn), Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val summary = cartItems.joinToString("\n") {
-                getString(R.string.order_summary_line_format, it.qty, it.menu.namaMenu, it.menu.kategori)
-            }
-            val timeNow = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("in", "ID")).format(Date())
-
-            viewModel.checkoutCart(summary, timeNow, getString(R.string.status_preparing)) { success ->
-                if (success) {
-                    Toast.makeText(this, getString(R.string.msg_order_created), Toast.LENGTH_SHORT).show()
+        // Kartu status pesanan terakhir yang masih diproses di Beranda per akun
+        viewModel.latestProcessingOrder.observe(this) { activeOrder ->
+            if (activeOrder != null) {
+                binding.cardHomeActiveOrder.visibility = View.VISIBLE
+                binding.tvHomeActiveOrderTitle.text =
+                    getString(R.string.order_title_format, activeOrder.id)
+                binding.tvHomeActiveOrderStatus.text = activeOrder.status
+                binding.tvHomeActiveOrderSummary.text = activeOrder.itemsSummary
+                binding.cardHomeActiveOrder.setOnClickListener {
+                    binding.bottomNav.selectedItemId = R.id.nav_orders
                 }
+            } else {
+                binding.cardHomeActiveOrder.visibility = View.GONE
             }
         }
 
-        // Pulihkan state pencarian, chip kategori, dan sort dari ViewModel setelah rotasi
+        viewModel.cartVersion.observe(this) {
+            refreshCartSummary()
+        }
+
         if (viewModel.currentQuery.isNotEmpty()) {
             binding.searchView.setQuery(viewModel.currentQuery, false)
         }
@@ -188,16 +254,20 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnOpenMaps.setOnClickListener {
             try {
-                val gmmIntentUri = Uri.parse("geo:5.1801,97.1507?q=5.1801,97.1507(Caffein+by+Reya)")
+                val gmmIntentUri =
+                    "geo:5.1801,97.1507?q=5.1801,97.1507(Caffein+by+Reya)".toUri()
                 startActivity(Intent(Intent.ACTION_VIEW, gmmIntentUri))
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, getString(R.string.err_no_maps_app), Toast.LENGTH_SHORT).show()
+                showFeedback(getString(R.string.err_no_maps_app))
             }
         }
 
         binding.btnLogout.setOnClickListener {
             session.logout()
-            startActivity(Intent(this, LoginActivity::class.java))
+            val intent = Intent(this, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
             finish()
         }
 
@@ -208,32 +278,99 @@ class MainActivity : AppCompatActivity() {
                     showPage(catalog = true)
                     true
                 }
+
                 R.id.nav_add -> {
                     startActivity(Intent(this, FormMenuActivity::class.java))
                     false
                 }
+
                 R.id.nav_orders -> {
                     viewModel.activeTabId = R.id.nav_orders
-                    refreshCartUI()
+                    refreshCartSummary()
                     showPage(orders = true)
                     true
                 }
+
                 R.id.nav_outlet -> {
                     viewModel.activeTabId = R.id.nav_outlet
                     loadOutletMap()
                     showPage(outlet = true)
                     true
                 }
+
                 R.id.nav_profile -> {
                     viewModel.activeTabId = R.id.nav_profile
                     showPage(profile = true)
                     true
                 }
+
                 else -> false
             }
         }
 
         binding.bottomNav.selectedItemId = viewModel.activeTabId
+    }
+
+    private fun refreshProfileLabels() {
+        val displayName = session.getUserName().trim().ifEmpty {
+            getString(R.string.default_user_name)
+        }
+        val displayEmail = session.getUserEmail().trim().ifEmpty {
+            getString(R.string.default_user_email)
+        }
+        binding.tvGreeting.text = getString(R.string.greeting_format, displayName)
+        binding.tvProfileName.text = displayName
+        binding.tvProfileEmail.text = displayEmail
+    }
+
+    private fun showEditProfileNameDialog() {
+        val currentName = session.getUserName().trim()
+        val input = EditText(this).apply {
+            setText(currentName)
+            hint = getString(R.string.hint_full_name)
+            setSelection(text.length)
+            setPadding(48, 32, 48, 24)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.dialog_edit_profile_title))
+            .setView(input)
+            .setPositiveButton(getString(R.string.btn_save)) { _, _ ->
+                val newName = input.text.toString().trim()
+                if (newName.isNotEmpty()) {
+                    val currentEmail = session.getUserEmail().trim()
+                    if (currentEmail.isNotEmpty()) {
+                        viewModel.updateUserName(currentEmail, newName) {
+                            session.saveSession(newName, currentEmail)
+                            refreshProfileLabels()
+                            showFeedback(getString(R.string.msg_profile_updated))
+                        }
+                    } else {
+                        session.saveSession(newName, currentEmail)
+                        refreshProfileLabels()
+                        showFeedback(getString(R.string.msg_profile_updated))
+                    }
+                } else {
+                    showFeedback(getString(R.string.err_empty_name))
+                }
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
+    private fun openDetailMenu(menuId: Int) {
+        val intent = Intent(this, DetailMenuActivity::class.java)
+        intent.putExtra("MENU_ID", menuId)
+        startActivity(intent)
+    }
+
+    private fun openCartScreen() {
+        cartLauncher.launch(Intent(this, CartActivity::class.java))
+    }
+
+    private fun showFeedback(message: String) {
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT)
+            .setAnchorView(binding.bottomNav)
+            .show()
     }
 
     private fun setupOutletMap() {
@@ -291,7 +428,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshCartUI()
+        viewModel.refreshActiveUser()
+        refreshCartSummary()
     }
 
     private fun showPage(
@@ -306,26 +444,31 @@ class MainActivity : AppCompatActivity() {
         binding.layoutProfile.visibility = if (profile) View.VISIBLE else View.GONE
     }
 
-    private fun refreshCartUI() {
-        val items = viewModel.getCartItems()
-        val formatRp = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+    private fun refreshCartSummary() {
+        val totalCount = viewModel.getCartTotalCount()
+        val formatRp = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
             .format(viewModel.getCartTotalPrice()).replace(",00", "")
 
-        if (items.isEmpty()) {
-            binding.tvCartList.text = getString(R.string.cart_empty)
+        if (totalCount > 0) {
+            binding.tvCartBadge.visibility = View.VISIBLE
+            binding.tvCartBadge.text =
+                if (totalCount > 99) getString(R.string.badge_max_99) else totalCount.toString()
         } else {
-            binding.tvCartList.text = items.joinToString("\n") {
-                val sub = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
-                    .format(it.menu.harga * it.qty).replace(",00", "")
-                getString(R.string.cart_item_line_format, it.qty, it.menu.namaMenu, it.menu.kategori, sub)
-            }
+            binding.tvCartBadge.visibility = View.GONE
         }
-        binding.tvCartTotal.text = getString(R.string.cart_total_format, formatRp)
+
+        binding.tvCartShortcutTitle.text = getString(R.string.cart_shortcut_title_format, totalCount)
+        binding.tvCartShortcutSubtitle.text = if (totalCount > 0) {
+            getString(R.string.cart_shortcut_filled_format, formatRp)
+        } else {
+            getString(R.string.cart_shortcut_empty_desc)
+        }
     }
 
     private fun applyFilter() {
         val filtered = fullList.filter { menu ->
-            val matchCat = viewModel.currentCategory == "Semua" || menu.kategori.equals(viewModel.currentCategory, ignoreCase = true)
+            val matchCat = viewModel.currentCategory == "Semua" ||
+                    menu.kategori.equals(viewModel.currentCategory, ignoreCase = true)
             val matchQuery = menu.namaMenu.contains(viewModel.currentQuery, ignoreCase = true)
             matchCat && matchQuery
         }

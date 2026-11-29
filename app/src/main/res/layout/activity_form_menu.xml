@@ -3,110 +3,138 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream_bg"
-    android:padding="20dp">
+    android:background="?attr/colorCanvasBackground"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="20dp">
 
         <TextView
             android:id="@+id/tvFormTitle"
-            android:layout_width="wrap_content"
+            style="@style/TextAppearance.Caffein.Headline"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/title_add_menu"
-            android:textColor="@color/coffee_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="@string/title_form_add" />
 
-        <ImageView
-            android:id="@+id/ivPreviewPhoto"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Caffein.Card"
             android:layout_width="match_parent"
             android:layout_height="180dp"
             android:layout_marginTop="16dp"
-            android:background="@color/purple_soft"
-            android:contentDescription="@string/cd_preview_foto_menu"
-            android:scaleType="centerCrop"
-            android:src="@android:drawable/ic_menu_gallery" />
+            app:cardBackgroundColor="?attr/colorCardSurfaceAlt"
+            app:cardCornerRadius="20dp">
+
+            <ImageView
+                android:id="@+id/ivPreviewPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cd_menu_photo"
+                android:scaleType="center"
+                android:src="@drawable/ic_photo_placeholder" />
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickPhoto"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.Caffein.Button.Outlined"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="@string/btn_pick_photo"
-            android:textColor="@color/purple_accent" />
+            app:icon="@drawable/ic_camera_outline" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Caffein.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/hint_menu_name">
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="20dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etMenuName"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textCapWords" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:orientation="vertical"
+                android:padding="18dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/label_category"
-            android:textColor="@color/black"
-            android:textStyle="bold" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Caffein.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_menu_name">
 
-        <Spinner
-            android:id="@+id/spinnerCategory"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
-            android:background="@color/white" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etMenuName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapWords"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/hint_menu_price">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Caffein.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/hint_menu_price">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etMenuPrice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etMenuPrice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/hint_menu_desc">
+                <TextView
+                    style="@style/TextAppearance.Caffein.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/hint_menu_category" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etMenuDesc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="top"
-                android:inputType="textMultiLine"
-                android:lines="3" />
-        </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Caffein.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:cardCornerRadius="16dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSaveMenu"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="@color/coffee_primary"
-            android:text="@string/btn_save_menu"
-            android:textSize="16sp"
-            app:cornerRadius="12dp" />
+                    <Spinner
+                        android:id="@+id/spinnerCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:paddingHorizontal="12dp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Caffein.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/hint_menu_desc">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etMenuDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textMultiLine"
+                        android:minLines="3" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaveMenu"
+                    style="@style/Widget.Caffein.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/btn_save_menu" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </ScrollView>

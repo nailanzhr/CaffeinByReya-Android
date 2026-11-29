@@ -19,8 +19,8 @@ class SessionManager(context: Context) {
 
     fun getProfilePhoto(): String = prefs.getString("user_photo", "") ?: ""
     fun isLoggedIn(): Boolean = prefs.getBoolean("is_logged_in", false)
-    fun getUserName(): String = prefs.getString("user_nama", "Naila Nafisa Zuhra") ?: "Naila Nafisa Zuhra"
-    fun getUserEmail(): String = prefs.getString("user_email", "naila.240170006@mhs.unimal.ac.id") ?: "naila.240170006@mhs.unimal.ac.id"
+    fun getUserName(): String = prefs.getString("user_nama", "") ?: ""
+    fun getUserEmail(): String = prefs.getString("user_email", "") ?: ""
 
     fun logout() {
         prefs.edit()

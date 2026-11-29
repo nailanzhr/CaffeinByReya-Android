@@ -8,9 +8,15 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [User::class, Menu::class, OrderEntity::class, CartItemEntity::class],
-    version = 4,
-    exportSchema = false
+    entities = [
+        User::class,
+        Menu::class,
+        OrderEntity::class,
+        OrderItemEntity::class,
+        CartItemEntity::class
+    ],
+    version = 6,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
@@ -19,19 +25,29 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE orders ADD COLUMN userEmail TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_orders_userEmail ON orders(userEmail)")
+
+                db.execSQL("ALTER TABLE cart_items ADD COLUMN userEmail TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_cart_items_userEmail ON cart_items(userEmail)")
+
                 db.execSQL(
                     """
-                    CREATE TABLE IF NOT EXISTS `cart_items` (
-                        `menuId` INTEGER NOT NULL,
-                        `namaMenu` TEXT NOT NULL,
-                        `kategori` TEXT NOT NULL,
-                        `harga` INTEGER NOT NULL,
-                        `deskripsi` TEXT NOT NULL,
-                        `fotoUri` TEXT NOT NULL,
-                        `qty` INTEGER NOT NULL,
-                        PRIMARY KEY(`menuId`)
+                    UPDATE orders
+                    SET userEmail = COALESCE(
+                        (SELECT email FROM users ORDER BY id ASC LIMIT 1),
+                        ''
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    UPDATE cart_items
+                    SET userEmail = COALESCE(
+                        (SELECT email FROM users ORDER BY id ASC LIMIT 1),
+                        ''
                     )
                     """.trimIndent()
                 )
@@ -45,8 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "caffein_by_reya_db"
                 )
-                    .addMigrations(MIGRATION_3_4)
-                    .fallbackToDestructiveMigration()
+                    .addMigrations(MIGRATION_5_6)
                     .build()
                 INSTANCE = instance
                 instance

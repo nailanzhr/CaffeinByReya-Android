@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="colorCanvasBackground" format="color" />
+    <attr name="colorCardSurface" format="color" />
+    <attr name="colorCardSurfaceAlt" format="color" />
+    <attr name="colorCardStroke" format="color" />
+    <attr name="colorBrandNavy" format="color" />
+    <attr name="colorBrandGold" format="color" />
+    <attr name="colorBrandGoldSoft" format="color" />
+    <attr name="colorTextPrimary" format="color" />
+    <attr name="colorTextSecondary" format="color" />
+    <attr name="colorTextMuted" format="color" />
+    <attr name="colorOnNavy" format="color" />
+    <attr name="colorNavPillIndicator" format="color" />
+    <attr name="colorStatusSuccess" format="color" />
+    <attr name="colorStatusDanger" format="color" />
+</resources>

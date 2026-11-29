@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="92dp"
+    android:height="92dp"
+    android:viewportWidth="92"
+    android:viewportHeight="92">
+
+    <path
+        android:fillColor="@color/navy_pill_soft"
+        android:pathData="M0,0h92v92h-92z" />
+
+    <path
+        android:fillColor="?attr/colorBrandNavy"
+        android:pathData="M46,24c-7.73,0 -14,6.27 -14,14s6.27,14 14,14s14,-6.27 14,-14S53.73,24 46,24z" />
+
+    <path
+        android:fillColor="?attr/colorBrandNavy"
+        android:pathData="M46,58c-13.25,0 -24,7.16 -24,16v6h48v-6C70,65.16 59.25,58 46,58z" />
+</vector>

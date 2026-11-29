@@ -28,6 +28,9 @@
         </provider>
 
         <activity
+            android:name=".ui.CartActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.DetailMenuActivity"
             android:exported="false" />
         <activity
