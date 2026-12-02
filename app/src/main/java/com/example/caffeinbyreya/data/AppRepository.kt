@@ -24,6 +24,7 @@ class AppRepository(private val dao: AppDao) {
 
     suspend fun getUserByEmail(email: String): User? = dao.getUserByEmail(email)
     suspend fun registerUser(user: User) = dao.registerUser(user)
+    suspend fun insertUserIgnore(user: User): Long = dao.insertUserIgnore(user)
     suspend fun loginUser(email: String, hashedPass: String): User? = dao.loginUser(email, hashedPass)
     suspend fun updateUserName(email: String, nama: String) = dao.updateUserName(email, nama)
 

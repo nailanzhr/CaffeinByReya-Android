@@ -53,7 +53,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        ensureDefaultAdmin()
         initializeAndMigrateMenus()
+    }
+
+    private fun ensureDefaultAdmin() {
+        viewModelScope.launch {
+            val adminEmail = "admin@caffeinbyreya.com"
+            if (repository.getUserByEmail(adminEmail) == null) {
+                val hashed = SecurityUtils.hashPasswordWithSalt("admin123", adminEmail)
+                repository.insertUserIgnore(
+                    User(
+                        nama = "Admin Caffein",
+                        email = adminEmail,
+                        password = hashed,
+                        role = UserRole.ADMIN
+                    )
+                )
+            }
+        }
     }
 
     fun refreshActiveUser() {
@@ -179,7 +197,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 onResult(false)
             } else {
                 val hashed = SecurityUtils.hashPasswordWithSalt(pass, email)
-                repository.registerUser(User(nama = nama, email = email, password = hashed))
+                repository.registerUser(
+                    User(
+                        nama = nama,
+                        email = email,
+                        password = hashed,
+                        role = UserRole.PELANGGAN
+                    )
+                )
                 onResult(true)
             }
         }

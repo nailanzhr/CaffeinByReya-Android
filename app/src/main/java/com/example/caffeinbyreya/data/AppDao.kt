@@ -13,6 +13,9 @@ interface AppDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun registerUser(user: User)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertUserIgnore(user: User): Long
+
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     suspend fun getUserByEmail(email: String): User?
 

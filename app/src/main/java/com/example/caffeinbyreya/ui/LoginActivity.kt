@@ -45,7 +45,7 @@ class LoginActivity : AppCompatActivity() {
 
             viewModel.login(email, password) { user ->
                 if (user != null) {
-                    session.saveSession(user.nama, user.email)
+                    session.saveSession(user.nama, user.email, user.role)
                     Toast.makeText(this, getString(R.string.msg_login_success), Toast.LENGTH_SHORT).show()
                     startActivity(Intent(this, MainActivity::class.java))
                     finish()
