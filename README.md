@@ -12,6 +12,13 @@ Aplikasi Android katalog dan pemesanan coffeeshop. Tugas UAS Mobile Programming,
 - Peta lokasi outlet (OpenStreetMap)
 - Mode gelap
 
+## Peran Pengguna
+- **Pelanggan**: melihat menu, memesan (keranjang, promo, checkout), dan memantau riwayat pesanan sendiri.
+- **Admin**: mengelola menu (tambah, ubah, hapus) dan memproses pesanan masuk dari semua pelanggan.
+
+Akun admin bawaan untuk mencoba: `admin@caffeinbyreya.com` / `admin123`
+Akun pelanggan: daftar lewat halaman Registrasi.
+
 ## Teknologi
 Kotlin, XML + Material Design 3, ViewBinding, MVVM (ViewModel + Repository), Room, Glide, Coroutines.
 
