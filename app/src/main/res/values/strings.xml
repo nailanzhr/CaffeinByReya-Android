@@ -212,4 +212,13 @@
     <string name="menu_outlet_info">Lokasi Flagship Roastery</string>
     <string name="menu_outlet_info_desc">Lihat peta &amp; jam operasional outlet</string>
     <string name="app_version_footer">Caffein by Reya • Versi 1.2 (Offline Ready)</string>
+
+    <!-- Hak Akses & Peran Admin -->
+    <string name="title_orders_incoming">Pesanan Masuk</string>
+    <string name="badge_admin">Admin</string>
+    <string name="stat_orders_incoming_label">Pesanan Masuk</string>
+    <string name="order_customer_email_format">Pelanggan: %1$s</string>
+    <string name="err_admin_only_menu">Hanya admin yang dapat mengelola menu</string>
+    <string name="err_admin_only_complete_order">Hanya admin yang dapat menandai pesanan selesai</string>
+    <string name="err_admin_no_cart">Akun admin tidak memiliki fitur keranjang</string>
 </resources>

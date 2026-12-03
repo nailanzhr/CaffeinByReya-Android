@@ -50,6 +50,18 @@
             tools:text="29 Nov 2026, 09:30" />
 
         <TextView
+            android:id="@+id/tvOrderCustomerEmail"
+            style="@style/TextAppearance.Caffein.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/colorBrandNavy"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="Pelanggan: pelanggan@mail.com"
+            tools:visibility="visible" />
+
+        <TextView
             android:id="@+id/tvOrderMeta"
             style="@style/TextAppearance.Caffein.Caption"
             android:layout_width="wrap_content"

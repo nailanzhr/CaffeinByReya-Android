@@ -14,6 +14,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class OrderAdapter(
+    private val isAdmin: Boolean = false,
     private val onMarkDone: (OrderEntity) -> Unit
 ) : ListAdapter<OrderEntity, OrderAdapter.ViewHolder>(OrderDiffCallback()) {
 
@@ -34,6 +35,14 @@ class OrderAdapter(
         holder.binding.apply {
             tvOrderTitle.text = ctx.getString(R.string.order_title_format, item.id)
             tvOrderTime.text = item.waktuPesan
+
+            if (isAdmin && item.userEmail.isNotBlank()) {
+                tvOrderCustomerEmail.visibility = View.VISIBLE
+                tvOrderCustomerEmail.text = ctx.getString(R.string.order_customer_email_format, item.userEmail)
+            } else {
+                tvOrderCustomerEmail.visibility = View.GONE
+            }
+
             tvOrderItems.text = item.itemsSummary
             tvOrderTotal.text = ctx.getString(R.string.order_total_format, formatRp)
             tvOrderStatus.text = item.status
@@ -61,13 +70,20 @@ class OrderAdapter(
                 tvOrderDiscountInfo.visibility = View.GONE
             }
 
-            if (item.status == ctx.getString(R.string.status_done)) {
+            val isDone = item.status == ctx.getString(R.string.status_done)
+            if (isDone) {
                 tvOrderStatus.setTextColor(ContextCompat.getColor(ctx, R.color.status_success))
                 btnMarkDone.visibility = View.GONE
+                btnMarkDone.setOnClickListener(null)
             } else {
                 tvOrderStatus.setTextColor(ContextCompat.getColor(ctx, R.color.navy_primary))
-                btnMarkDone.visibility = View.VISIBLE
-                btnMarkDone.setOnClickListener { onMarkDone(item) }
+                if (isAdmin) {
+                    btnMarkDone.visibility = View.VISIBLE
+                    btnMarkDone.setOnClickListener { onMarkDone(item) }
+                } else {
+                    btnMarkDone.visibility = View.GONE
+                    btnMarkDone.setOnClickListener(null)
+                }
             }
         }
     }

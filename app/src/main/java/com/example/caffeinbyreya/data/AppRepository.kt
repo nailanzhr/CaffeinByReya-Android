@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData
 
 class AppRepository(private val dao: AppDao) {
     val allMenus: LiveData<List<Menu>> = dao.getAllMenus()
+    val allOrders: LiveData<List<OrderEntity>> = dao.getAllOrders()
+    val allOrderCount: LiveData<Int> = dao.getAllOrderCountLive()
 
     suspend fun getMenuCount(): Int = dao.getMenuCount()
     suspend fun getMenuById(id: Int): Menu? = dao.getMenuById(id)
@@ -28,7 +30,7 @@ class AppRepository(private val dao: AppDao) {
     suspend fun loginUser(email: String, hashedPass: String): User? = dao.loginUser(email, hashedPass)
     suspend fun updateUserName(email: String, nama: String) = dao.updateUserName(email, nama)
 
-    // --- ORDERS (PER USER EMAIL) ---
+    // --- ORDERS (PER USER EMAIL & ADMIN) ---
     fun getOrdersByUserEmail(userEmail: String): LiveData<List<OrderEntity>> {
         val cleanEmail = userEmail.trim()
         if (cleanEmail.isEmpty()) return MutableLiveData(emptyList())
@@ -59,6 +61,10 @@ class AppRepository(private val dao: AppDao) {
         val cleanEmail = userEmail.trim()
         if (cleanEmail.isEmpty()) return
         dao.updateOrderStatus(orderId, status, cleanEmail)
+    }
+
+    suspend fun updateOrderStatusById(orderId: Int, status: String) {
+        dao.updateOrderStatusById(orderId, status)
     }
 
     suspend fun getOrderItemsByOrderId(orderId: Int): List<OrderItemEntity> =

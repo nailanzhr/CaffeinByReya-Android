@@ -15,6 +15,7 @@ import com.example.caffeinbyreya.data.Menu
 import com.example.caffeinbyreya.data.ProductOptionCatalog
 import com.example.caffeinbyreya.data.ProductOptionItem
 import com.example.caffeinbyreya.data.SelectedProductOptions
+import com.example.caffeinbyreya.data.SessionManager
 import com.example.caffeinbyreya.databinding.ActivityDetailMenuBinding
 import com.example.caffeinbyreya.databinding.BottomSheetOrderBinding
 import com.example.caffeinbyreya.viewmodel.MainViewModel
@@ -26,6 +27,7 @@ import java.util.Locale
 class DetailMenuActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDetailMenuBinding
     private val viewModel: MainViewModel by viewModels()
+    private lateinit var session: SessionManager
     private var currentMenu: Menu? = null
     private var menuId: Int = -1
 
@@ -34,15 +36,26 @@ class DetailMenuActivity : AppCompatActivity() {
         binding = ActivityDetailMenuBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        session = SessionManager(this)
+        applyRoleVisibility()
+
         menuId = intent.getIntExtra("MENU_ID", -1)
 
         binding.btnEditMenu.setOnClickListener {
+            if (!session.isAdmin()) {
+                Toast.makeText(this, getString(R.string.err_admin_only_menu), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val intent = Intent(this, FormMenuActivity::class.java)
             intent.putExtra("MENU_ID", menuId)
             startActivity(intent)
         }
 
         binding.btnDeleteMenu.setOnClickListener {
+            if (!session.isAdmin()) {
+                Toast.makeText(this, getString(R.string.err_admin_only_menu), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             currentMenu?.let { menu ->
                 AlertDialog.Builder(this)
                     .setTitle(getString(R.string.dialog_delete_title))
@@ -61,6 +74,16 @@ class DetailMenuActivity : AppCompatActivity() {
         binding.btnOrder.setOnClickListener {
             currentMenu?.let { menu -> showOrderBottomSheet(menu) }
         }
+    }
+
+    private fun applyRoleVisibility() {
+        val isAdmin = session.isAdmin()
+        binding.layoutAdminMenuActions.visibility = if (isAdmin) View.VISIBLE else View.GONE
+        binding.btnEditMenu.visibility = if (isAdmin) View.VISIBLE else View.GONE
+        binding.btnDeleteMenu.visibility = if (isAdmin) View.VISIBLE else View.GONE
+
+        binding.bottomDetailBar.visibility = if (isAdmin) View.GONE else View.VISIBLE
+        binding.btnOrder.visibility = if (isAdmin) View.GONE else View.VISIBLE
     }
 
     private fun showOrderBottomSheet(menu: Menu) {
@@ -185,6 +208,7 @@ class DetailMenuActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyRoleVisibility()
         if (menuId != -1) {
             lifecycleScope.launch {
                 currentMenu = viewModel.getMenuById(menuId)

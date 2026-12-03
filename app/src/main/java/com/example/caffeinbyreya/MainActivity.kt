@@ -21,10 +21,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SearchView
 import androidx.core.net.toUri
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.example.caffeinbyreya.data.Menu
+import com.example.caffeinbyreya.data.OrderEntity
 import com.example.caffeinbyreya.data.SessionManager
 import com.example.caffeinbyreya.databinding.ActivityMainBinding
 import com.example.caffeinbyreya.ui.CartActivity
@@ -48,6 +50,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var orderAdapter: OrderAdapter
 
     private var fullList: List<Menu> = emptyList()
+    private var isCurrentAdmin: Boolean = false
+
+    private val ordersObserver = Observer<List<OrderEntity>> { orders ->
+        orderAdapter.submitList(orders)
+        binding.tvEmptyOrders.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private val orderCountObserver = Observer<Int> { count ->
+        binding.tvProfileOrderCount.text = (count ?: 0).toString()
+    }
 
     private val cartLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -85,6 +97,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         session = SessionManager(this)
+        isCurrentAdmin = session.isAdmin()
         viewModel.refreshActiveUser()
         refreshProfileLabels()
 
@@ -139,10 +152,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvMenu.layoutManager = GridLayoutManager(this, 2)
         binding.rvMenu.adapter = menuAdapter
 
-        orderAdapter = OrderAdapter { order ->
-            viewModel.completeOrder(order.id)
-            showFeedback(getString(R.string.msg_order_completed, order.id))
-        }
+        setupOrderAdapterForRole(isCurrentAdmin)
         binding.rvOrders.layoutManager = LinearLayoutManager(this)
         binding.rvOrders.adapter = orderAdapter
 
@@ -151,6 +161,15 @@ class MainActivity : AppCompatActivity() {
         binding.btnPromoBannerAction.setOnClickListener { openCartScreen() }
         binding.cardCartSummaryShortcut.setOnClickListener { openCartScreen() }
         binding.btnOpenCartScreen.setOnClickListener { openCartScreen() }
+
+        applyRoleVisibilityAndObservers()
+
+        viewModel.accessError.observe(this) { errMsg ->
+            if (!errMsg.isNullOrBlank()) {
+                showFeedback(errMsg)
+                viewModel.clearAccessError()
+            }
+        }
 
         binding.progressBar.visibility = View.VISIBLE
         // Katalog menu & Varian Menu tetap global
@@ -168,19 +187,9 @@ class MainActivity : AppCompatActivity() {
                 if (popular.isEmpty()) View.GONE else View.VISIBLE
         }
 
-        // Riwayat pesanan & Total Pesanan profil per akun
-        viewModel.allOrders.observe(this) { orders ->
-            orderAdapter.submitList(orders)
-            binding.tvEmptyOrders.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
-        }
-
-        viewModel.userOrderCount.observe(this) { count ->
-            binding.tvProfileOrderCount.text = (count ?: 0).toString()
-        }
-
-        // Kartu status pesanan terakhir yang masih diproses di Beranda per akun
+        // Kartu status pesanan terakhir yang masih diproses di Beranda per akun (khusus pelanggan)
         viewModel.latestProcessingOrder.observe(this) { activeOrder ->
-            if (activeOrder != null) {
+            if (!isCurrentAdmin && activeOrder != null) {
                 binding.cardHomeActiveOrder.visibility = View.VISIBLE
                 binding.tvHomeActiveOrderTitle.text =
                     getString(R.string.order_title_format, activeOrder.id)
@@ -280,7 +289,11 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 R.id.nav_add -> {
-                    startActivity(Intent(this, FormMenuActivity::class.java))
+                    if (session.isAdmin()) {
+                        startActivity(Intent(this, FormMenuActivity::class.java))
+                    } else {
+                        showFeedback(getString(R.string.err_admin_only_menu))
+                    }
                     false
                 }
 
@@ -308,7 +321,63 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.bottomNav.selectedItemId = viewModel.activeTabId
+        val targetTab = if (!isCurrentAdmin && viewModel.activeTabId == R.id.nav_add) {
+            R.id.nav_home
+        } else {
+            viewModel.activeTabId
+        }
+        viewModel.activeTabId = targetTab
+        binding.bottomNav.selectedItemId = targetTab
+    }
+
+    private fun setupOrderAdapterForRole(isAdmin: Boolean) {
+        orderAdapter = OrderAdapter(isAdmin = isAdmin) { order ->
+            viewModel.completeOrder(order.id)
+            showFeedback(getString(R.string.msg_order_completed, order.id))
+        }
+        binding.rvOrders.adapter = orderAdapter
+    }
+
+    private fun applyRoleVisibilityAndObservers() {
+        val isAdmin = session.isAdmin()
+        isCurrentAdmin = isAdmin
+
+        binding.bottomNav.menu.findItem(R.id.nav_add)?.isVisible = isAdmin
+
+        if (isAdmin) {
+            binding.btnHeaderCart.visibility = View.GONE
+            binding.tvCartBadge.visibility = View.GONE
+            binding.btnPromoBannerAction.visibility = View.GONE
+            binding.cardCartSummaryShortcut.visibility = View.GONE
+            binding.rowProfileCart.visibility = View.GONE
+            binding.cardHomeActiveOrder.visibility = View.GONE
+
+            binding.tvProfileBadge.text = getString(R.string.badge_admin)
+            binding.tvOrdersTitle.text = getString(R.string.title_orders_incoming)
+            binding.tvStatOrdersLabel.text = getString(R.string.stat_orders_incoming_label)
+        } else {
+            binding.btnHeaderCart.visibility = View.VISIBLE
+            binding.btnPromoBannerAction.visibility = View.VISIBLE
+            binding.cardCartSummaryShortcut.visibility = View.VISIBLE
+            binding.rowProfileCart.visibility = View.VISIBLE
+
+            binding.tvProfileBadge.text = getString(R.string.badge_member)
+            binding.tvOrdersTitle.text = getString(R.string.title_orders)
+            binding.tvStatOrdersLabel.text = getString(R.string.stat_orders_label)
+        }
+
+        viewModel.allOrders.removeObserver(ordersObserver)
+        viewModel.adminOrders.removeObserver(ordersObserver)
+        viewModel.userOrderCount.removeObserver(orderCountObserver)
+        viewModel.adminOrderCount.removeObserver(orderCountObserver)
+
+        if (isAdmin) {
+            viewModel.adminOrders.observe(this, ordersObserver)
+            viewModel.adminOrderCount.observe(this, orderCountObserver)
+        } else {
+            viewModel.allOrders.observe(this, ordersObserver)
+            viewModel.userOrderCount.observe(this, orderCountObserver)
+        }
     }
 
     private fun refreshProfileLabels() {
@@ -340,12 +409,12 @@ class MainActivity : AppCompatActivity() {
                     val currentEmail = session.getUserEmail().trim()
                     if (currentEmail.isNotEmpty()) {
                         viewModel.updateUserName(currentEmail, newName) {
-                            session.saveSession(newName, currentEmail)
+                            session.saveSession(newName, currentEmail, session.getUserRole())
                             refreshProfileLabels()
                             showFeedback(getString(R.string.msg_profile_updated))
                         }
                     } else {
-                        session.saveSession(newName, currentEmail)
+                        session.saveSession(newName, currentEmail, session.getUserRole())
                         refreshProfileLabels()
                         showFeedback(getString(R.string.msg_profile_updated))
                     }
@@ -364,6 +433,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openCartScreen() {
+        if (session.isAdmin()) {
+            showFeedback(getString(R.string.err_admin_no_cart))
+            return
+        }
         cartLauncher.launch(Intent(this, CartActivity::class.java))
     }
 
@@ -428,7 +501,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val latestAdmin = session.isAdmin()
+        if (latestAdmin != isCurrentAdmin) {
+            setupOrderAdapterForRole(latestAdmin)
+        }
         viewModel.refreshActiveUser()
+        refreshProfileLabels()
+        applyRoleVisibilityAndObservers()
         refreshCartSummary()
     }
 
@@ -445,6 +524,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshCartSummary() {
+        if (session.isAdmin()) {
+            binding.tvCartBadge.visibility = View.GONE
+            return
+        }
+
         val totalCount = viewModel.getCartTotalCount()
         val formatRp = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
             .format(viewModel.getCartTotalPrice()).replace(",00", "")

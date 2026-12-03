@@ -49,7 +49,7 @@ interface AppDao {
     @Query("UPDATE menus SET fotoUri = :newFotoUri WHERE id = :menuId")
     suspend fun updateMenuPhotoUri(menuId: Int, newFotoUri: String)
 
-    // --- ORDERS & ORDER ITEMS (PER USER EMAIL) ---
+    // --- ORDERS & ORDER ITEMS (PER USER EMAIL & ADMIN) ---
     @Insert
     suspend fun insertOrder(order: OrderEntity): Long
 
@@ -70,6 +70,15 @@ interface AppDao {
 
     @Query("UPDATE orders SET status = :newStatus WHERE id = :orderId AND userEmail = :userEmail")
     suspend fun updateOrderStatus(orderId: Int, newStatus: String, userEmail: String)
+
+    @Query("UPDATE orders SET status = :newStatus WHERE id = :orderId")
+    suspend fun updateOrderStatusById(orderId: Int, newStatus: String)
+
+    @Query("SELECT * FROM orders ORDER BY id DESC")
+    fun getAllOrders(): LiveData<List<OrderEntity>>
+
+    @Query("SELECT COUNT(*) FROM orders")
+    fun getAllOrderCountLive(): LiveData<Int>
 
     @Query("SELECT * FROM orders WHERE userEmail = :userEmail AND userEmail != '' ORDER BY id DESC")
     fun getOrdersByUserEmail(userEmail: String): LiveData<List<OrderEntity>>

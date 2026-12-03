@@ -436,6 +436,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
+                android:id="@+id/tvOrdersTitle"
                 style="@style/TextAppearance.Caffein.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -620,6 +621,7 @@
                     android:padding="20dp">
 
                     <TextView
+                        android:id="@+id/tvProfileBadge"
                         style="@style/TextAppearance.Caffein.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -724,6 +726,7 @@
                             tools:text="0" />
 
                         <TextView
+                            android:id="@+id/tvStatOrdersLabel"
                             style="@style/TextAppearance.Caffein.Caption"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

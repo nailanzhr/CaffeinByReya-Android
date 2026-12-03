@@ -14,6 +14,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         value = session.getUserEmail().trim()
     }
 
+    private val _accessError = MutableLiveData<String?>()
+    val accessError: LiveData<String?> = _accessError
+
     val allMenus: LiveData<List<Menu>> = repository.allMenus
     val popularMenus: LiveData<List<Menu>> = repository.getPopularMenus(5)
 
@@ -21,9 +24,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.getOrdersByUserEmail(email)
     }
 
+    val adminOrders: LiveData<List<OrderEntity>> = repository.allOrders
+
     val userOrderCount: LiveData<Int> = activeUserEmail.switchMap { email ->
         repository.getOrderCountByUserEmailLive(email)
     }
+
+    val adminOrderCount: LiveData<Int> = repository.allOrderCount
 
     val latestProcessingOrder: LiveData<OrderEntity?> = activeUserEmail.switchMap { email ->
         val doneStatus = getApplication<Application>().getString(R.string.status_done)
@@ -55,6 +62,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         ensureDefaultAdmin()
         initializeAndMigrateMenus()
+    }
+
+    fun clearAccessError() {
+        _accessError.value = null
     }
 
     private fun ensureDefaultAdmin() {
@@ -224,16 +235,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- CRUD MENU (GLOBAL) ---
+    // --- CRUD MENU (KHUSUS ADMIN) ---
     fun insertMenu(menu: Menu, onDone: () -> Unit) {
+        if (!session.isAdmin()) {
+            _accessError.value = getApplication<Application>().getString(R.string.err_admin_only_menu)
+            return
+        }
         viewModelScope.launch { repository.insertMenu(menu); onDone() }
     }
 
     fun updateMenu(menu: Menu, onDone: () -> Unit) {
+        if (!session.isAdmin()) {
+            _accessError.value = getApplication<Application>().getString(R.string.err_admin_only_menu)
+            return
+        }
         viewModelScope.launch { repository.updateMenu(menu); onDone() }
     }
 
     fun deleteMenu(menu: Menu, onDone: () -> Unit) {
+        if (!session.isAdmin()) {
+            _accessError.value = getApplication<Application>().getString(R.string.err_admin_only_menu)
+            return
+        }
         viewModelScope.launch { repository.deleteMenu(menu); onDone() }
     }
 
@@ -373,9 +396,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun completeOrder(orderId: Int) {
-        val email = currentEmail()
-        if (email.isEmpty()) return
+        if (!session.isAdmin()) {
+            _accessError.value = getApplication<Application>().getString(R.string.err_admin_only_complete_order)
+            return
+        }
         val doneStatus = getApplication<Application>().getString(R.string.status_done)
-        viewModelScope.launch { repository.updateOrderStatus(orderId, doneStatus, email) }
+        viewModelScope.launch { repository.updateOrderStatusById(orderId, doneStatus) }
     }
 }
